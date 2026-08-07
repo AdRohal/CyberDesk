@@ -5,5 +5,6 @@
  * delegate all business logic to the service layer.
  */
 pub mod app_commands;
+pub mod network_commands;
 pub mod security_commands;
 pub mod system_commands;

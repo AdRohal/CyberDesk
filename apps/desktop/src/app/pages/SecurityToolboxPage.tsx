@@ -106,7 +106,10 @@ export function SecurityToolboxPage(): React.ReactElement {
 
       {/* Tools Navigation & Content */}
       <motion.div variants={staggerItem}>
-        <GlassTabs value={activeTab} onValueChange={setActiveTab}>
+        <GlassTabs
+          value={activeTab}
+          onValueChange={(value) => setActiveTab(value as ToolTab)}
+        >
           <GlassTabsList className="w-full overflow-x-auto">
             {tools.map((tool) => {
               const Icon = tool.icon;

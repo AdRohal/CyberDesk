@@ -47,6 +47,8 @@ pub fn run() {
             commands::security_commands::compare_hashes,
             commands::security_commands::calculate_entropy,
             commands::security_commands::hash_file,
+            // Network commands
+            commands::network_commands::get_network_info,
         ])
         .setup(|app| {
             log::info!("CyberDesk backend initialized");
