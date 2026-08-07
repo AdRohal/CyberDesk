@@ -6,6 +6,7 @@
  */
 
 export * from "@cyberdesk/types";
+export * from "./api";
 
 /**
  * Toast notification displayed to the user.

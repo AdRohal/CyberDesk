@@ -32,6 +32,7 @@ export { Progress } from "./glass-progress";
 export { Skeleton, SkeletonGroup } from "./glass-skeleton";
 export { GlassSearch } from "./glass-search";
 export { GlassHeader } from "./glass-header";
+export { LoadingOverlay, LoadingCard, LoadingSpinner, ProgressIndicator } from "./loading";
 export {
   Dialog,
   DialogPortal,

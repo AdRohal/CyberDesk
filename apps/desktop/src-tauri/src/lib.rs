@@ -35,6 +35,16 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_commands::get_app_metadata,
             commands::system_commands::get_platform_info,
+            commands::system_commands::get_system_info,
+            commands::system_commands::get_runtime_info,
+            commands::system_commands::get_backend_status,
+            // Security commands
+            commands::security_commands::generate_password,
+            commands::security_commands::generate_multiple_passwords,
+            commands::security_commands::hash_text,
+            commands::security_commands::compare_hashes,
+            commands::security_commands::calculate_entropy,
+            commands::security_commands::hash_file,
         ])
         .setup(|app| {
             log::info!("CyberDesk backend initialized");

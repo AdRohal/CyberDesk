@@ -7,3 +7,4 @@
 
 pub mod app_commands;
 pub mod system_commands;
+pub mod security_commands;

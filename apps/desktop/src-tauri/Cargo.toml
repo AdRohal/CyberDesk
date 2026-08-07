@@ -27,6 +27,12 @@ thiserror = "2.0.12"
 anyhow = "1.0.97"
 log = "0.4.27"
 chrono = { version = "0.4.40", features = ["serde"] }
+num_cpus = "1.16.0"
+rand = { version = "0.8.5", features = ["std", "std_rng"] }
+md5 = "0.7.0"
+sha1 = "0.10.6"
+sha2 = "0.10.8"
+blake3 = "1.5.4"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2.7.0"

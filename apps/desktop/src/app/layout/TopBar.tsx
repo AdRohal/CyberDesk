@@ -5,6 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { useTheme } from "@/shared/hooks/useTheme";
 import { useUiStore } from "@/stores/uiStore";
+import { BackendStatusIndicator } from "@/shared/components/BackendStatusIndicator";
 import { cn } from "@/shared/lib/utils";
 import { motion } from "framer-motion";
 import type { Theme } from "@cyberdesk/types";
@@ -80,6 +81,9 @@ export function TopBar(): React.ReactElement {
 
         {/* Right actions */}
         <div className="flex items-center gap-2">
+          {/* Backend Status Indicator */}
+          <BackendStatusIndicator />
+
           {/* Command Palette */}
           <Button
             variant="ghost"

@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "@/app/layout/AppLayout";
 import { DashboardPage } from "@/app/pages/DashboardPage";
 import { SettingsPage } from "@/app/pages/SettingsPage";
+import { SecurityToolboxPage } from "@/app/pages/SecurityToolboxPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";
 import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
 import { ROUTES } from "@/app/routes";
@@ -30,6 +31,10 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.settings,
         element: <SettingsPage />,
+      },
+      {
+        path: ROUTES.security,
+        element: <SecurityToolboxPage />,
       },
       // Placeholder tools (Coming Soon)
       {

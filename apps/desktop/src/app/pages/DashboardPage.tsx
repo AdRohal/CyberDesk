@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   GlassSection,
@@ -6,6 +6,7 @@ import {
   GlassHeader,
   Button,
   Progress,
+  LoadingCard,
 } from "@/shared/components/ui";
 import {
   staggerContainer,
@@ -29,16 +30,25 @@ import {
   Rocket,
   Network,
   Settings,
+  Cpu,
+  HardDrive,
+  Clock,
+  Monitor,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useSystemInfo } from "@/shared/hooks/useSystemInfo";
+import { formatBytes, formatDuration, formatDate, formatTime } from "@/shared/lib/format";
+import { getPlatformEmoji, getPlatformName, getArchDescription } from "@/shared/lib/platform";
 
 /**
  * Premium CyberDesk Dashboard.
  *
  * A comprehensive landing page showcasing the design system,
- * available tools, and coming soon modules.
+ * available tools, and coming soon modules. Displays real system information
+ * fetched from the Rust backend via Tauri.
  *
  * Features:
+ * - Live system information (OS, arch, memory, uptime)
  * - Premium glass-morphism header
  * - Quick stats with progress indicators
  * - Available tools showcase
@@ -50,33 +60,47 @@ import { useNavigate } from "react-router-dom";
 
 export function DashboardPage(): React.ReactElement {
   const navigate = useNavigate();
+  const { appInfo, loading, error, refresh } = useSystemInfo(5000); // Poll every 5 seconds
 
-  const stats = [
-    {
-      icon: Shield,
-      label: "Security Focus",
-      value: "Defensive Analysis",
-      description: "No offense, just protection",
-      color: "from-blue-500 to-cyan-500",
-      progress: 100,
-    },
-    {
-      icon: Zap,
-      label: "Performance",
-      value: "Instant Results",
-      description: "Lightning-fast operations",
-      color: "from-purple-500 to-pink-500",
-      progress: 100,
-    },
-    {
-      icon: Gauge,
-      label: "Architecture",
-      value: "Completely Stateless",
-      description: "Zero persistence required",
-      color: "from-green-500 to-emerald-500",
-      progress: 100,
-    },
-  ];
+  // Compute system stats from appInfo
+  const stats = useMemo(() => {
+    if (!appInfo) {
+      return [];
+    }
+
+    return [
+      {
+        icon: Monitor,
+        label: "Operating System",
+        value: `${getPlatformEmoji(appInfo.system.platform)} ${getPlatformName(appInfo.system.platform)}`,
+        description: getArchDescription(appInfo.system.arch),
+        color: "from-blue-500 to-cyan-500",
+        progress: 100,
+      },
+      {
+        icon: Cpu,
+        label: "Processor",
+        value: `${appInfo.system.cpu_count} Core${appInfo.system.cpu_count !== 1 ? "s" : ""}`,
+        description: "Available CPU cores",
+        color: "from-purple-500 to-pink-500",
+        progress: 100,
+      },
+      {
+        icon: HardDrive,
+        label: "Memory",
+        value: appInfo.system.memory_available
+          ? formatBytes(appInfo.system.memory_available)
+          : "Unknown",
+        description: appInfo.system.memory_total
+          ? `of ${formatBytes(appInfo.system.memory_total)}`
+          : "Available",
+        color: "from-green-500 to-emerald-500",
+        progress: appInfo.system.memory_available && appInfo.system.memory_total
+          ? Math.round((appInfo.system.memory_available / appInfo.system.memory_total) * 100)
+          : 0,
+      },
+    ];
+  }, [appInfo]);
 
   const tools = [
     {
@@ -237,53 +261,156 @@ export function DashboardPage(): React.ReactElement {
       {/* Quick Stats Grid */}
       <motion.section variants={staggerItem} className="space-y-3">
         <div>
-          <h2 className="text-xl font-semibold">Key Features</h2>
+          <h2 className="text-xl font-semibold">System Information</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Built for performance and precision
+            Live metrics from your desktop environment
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {stats.map((stat, idx) => {
-            const Icon = stat.icon;
-            return (
-              <motion.div
-                key={idx}
-                variants={staggerItem}
-                className="group"
-                whileHover="hover"
-                initial="rest"
-                animate="rest"
-              >
-                <div className="h-full rounded-lg border border-glass-border bg-glass backdrop-blur-md p-6 shadow-glass hover:shadow-glass-lg transition-all duration-normal">
-                  <div
-                    className={`inline-flex p-3 rounded-lg bg-gradient-to-br ${stat.color} mb-4 opacity-20 group-hover:opacity-30 transition-all duration-normal`}
-                  >
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <p className="text-sm text-muted-foreground font-medium">
-                    {stat.label}
-                  </p>
-                  <h3 className="text-lg font-bold mt-2 mb-3">{stat.value}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {stat.description}
-                  </p>
-                  <div className="mt-4 pt-4 border-t border-glass-border">
-                    <Progress value={stat.progress} />
-                  </div>
-                </div>
+        {loading && !appInfo ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <motion.div key={i} variants={staggerItem}>
+                <LoadingCard message="Fetching system info..." />
               </motion.div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        ) : error || !appInfo ? (
+          <motion.div variants={staggerItem} className="rounded-lg border border-red-500/50 bg-red-500/10 backdrop-blur-md p-6 shadow-sm">
+            <p className="text-red-600 font-medium">Failed to load system information</p>
+            <p className="text-sm text-red-500/80 mt-1">{error?.message || "Unknown error"}</p>
+            <Button variant="ghost" size="sm" onClick={refresh} className="mt-3">
+              Retry
+            </Button>
+          </motion.div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {stats.map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
+                <motion.div
+                  key={idx}
+                  variants={staggerItem}
+                  className="group"
+                  whileHover="hover"
+                  initial="rest"
+                  animate="rest"
+                >
+                  <div className="h-full rounded-lg border border-glass-border bg-glass backdrop-blur-md p-6 shadow-glass hover:shadow-glass-lg transition-all duration-normal">
+                    <div
+                      className={`inline-flex p-3 rounded-lg bg-gradient-to-br ${stat.color} mb-4 opacity-20 group-hover:opacity-30 transition-all duration-normal`}
+                    >
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      {stat.label}
+                    </p>
+                    <h3 className="text-lg font-bold mt-2 mb-1">{stat.value}</h3>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      {stat.description}
+                    </p>
+                    {stat.progress > 0 && (
+                      <div className="pt-3 border-t border-glass-border">
+                        <Progress value={stat.progress} />
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </motion.section>
+
+      {/* Runtime Information */}
+      {appInfo && (
+        <motion.section variants={staggerItem} className="space-y-3">
+          <div>
+            <h2 className="text-xl font-semibold">Runtime Information</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Application and framework details
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              {
+                icon: Zap,
+                label: "Tauri Framework",
+                value: appInfo.runtime.tauri_version,
+                description: "Desktop framework version",
+                color: "from-amber-500 to-orange-500",
+              },
+              {
+                icon: Code,
+                label: "Runtime Environment",
+                value: appInfo.runtime.backend_ready ? "Ready" : "Loading",
+                description: appInfo.runtime.backend_ready ? "All systems operational" : "Initializing...",
+                color: "from-green-500 to-emerald-500",
+              },
+              {
+                icon: Clock,
+                label: "Session Duration",
+                value: formatDuration(appInfo.runtime.uptime_ms),
+                description: "Time since app start",
+                color: "from-cyan-500 to-blue-500",
+              },
+              {
+                icon: Shield,
+                label: "Backend Status",
+                value: appInfo.status.connected ? "Connected" : "Disconnected",
+                description: appInfo.status.environment.charAt(0).toUpperCase() + appInfo.status.environment.slice(1),
+                color: appInfo.status.connected ? "from-green-500 to-emerald-500" : "from-red-500 to-pink-500",
+              },
+            ].map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
+                <motion.div
+                  key={idx}
+                  variants={staggerItem}
+                  className="group"
+                  whileHover="hover"
+                  initial="rest"
+                  animate="rest"
+                >
+                  <div className="h-full rounded-lg border border-glass-border bg-glass/50 backdrop-blur-md p-5 shadow-sm hover:shadow-glass transition-all duration-normal">
+                    <div
+                      className={`inline-flex p-2 rounded-lg bg-gradient-to-br ${stat.color} mb-3 opacity-20 group-hover:opacity-30 transition-all duration-normal`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      {stat.label}
+                    </p>
+                    <h3 className="text-base font-bold mt-1">{stat.value}</h3>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {stat.description}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </motion.section>
+      )}
 
       {/* Available Tools */}
       <motion.section variants={staggerItem} className="space-y-4">
-        <div>
-          <h2 className="text-xl font-semibold">Available Now</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Core features ready for use
-          </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-semibold">Available Now</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Core features ready for use
+            </p>
+          </div>
+          {appInfo && (
+            <Button
+              variant="glass"
+              size="sm"
+              onClick={refresh}
+              disabled={loading}
+            >
+              {loading ? "Refreshing..." : "Refresh Data"}
+            </Button>
+          )}
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {tools.map((tool) => {

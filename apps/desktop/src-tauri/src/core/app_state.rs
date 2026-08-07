@@ -1,5 +1,5 @@
 use crate::config::AppConfig;
-use crate::services::app_service::AppService;
+use crate::services::{AppService, SystemService};
 
 /**
  * Global application state shared across Tauri commands.
@@ -11,6 +11,7 @@ use crate::services::app_service::AppService;
 pub struct AppState {
     pub config: AppConfig,
     pub app_service: AppService,
+    pub system_service: SystemService,
 }
 
 impl AppState {
@@ -18,10 +19,12 @@ impl AppState {
     pub fn new() -> Self {
         let config = AppConfig::load();
         let app_service = AppService::new();
+        let system_service = SystemService::new();
 
         Self {
             config,
             app_service,
+            system_service,
         }
     }
 }

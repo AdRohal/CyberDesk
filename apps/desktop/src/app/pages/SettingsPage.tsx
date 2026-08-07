@@ -14,8 +14,8 @@ import {
 } from "@/shared/components/ui";
 import { staggerContainer, staggerItem, slideUp } from "@/shared/lib/animations";
 import { spacing, component } from "@/shared/lib/design-tokens";
+import { useSettings } from "@/shared/hooks/useSettings";
 import { useTheme } from "@/shared/hooks/useTheme";
-import { useUiStore } from "@/stores/uiStore";
 import {
   Moon,
   Sun,
@@ -42,10 +42,19 @@ import {
  */
 
 export function SettingsPage(): React.ReactElement {
-  const { theme, setTheme, accentColor, setAccentColor } = useTheme();
-  const [animationsEnabled, setAnimationsEnabled] = React.useState(true);
-  const [developerMode, setDeveloperMode] = React.useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
+  const { 
+    themeMode, 
+    accentColor, 
+    animationsEnabled, 
+    notificationsEnabled, 
+    developerMode,
+    updateTheme,
+    updateAccentColor,
+    updateAnimations,
+    updateNotifications,
+    updateDeveloperMode,
+    resetSettings,
+  } = useSettings();
 
   const accentOptions = [
     { id: "blue", label: "Blue", color: "from-blue-500 to-cyan-500" },
@@ -143,7 +152,7 @@ export function SettingsPage(): React.ReactElement {
                   variants={staggerItem}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => setAccentColor(option.id as any)}
+                  onClick={() => updateAccentColor(option.id as any)}
                   className={`relative h-20 rounded-lg bg-gradient-to-br ${option.color} transition-all duration-normal ${
                     accentColor === option.id
                       ? "ring-2 ring-foreground shadow-lg"
@@ -178,9 +187,9 @@ export function SettingsPage(): React.ReactElement {
                     variants={staggerItem}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={() => setTheme(option.id as any)}
+                    onClick={() => updateTheme(option.id as any)}
                     className={`relative rounded-lg border-2 transition-all duration-normal ${
-                      theme === option.id
+                      themeMode === option.id
                         ? "border-accent bg-accent/10 shadow-glass"
                         : "border-glass-border bg-glass/50"
                     }`}
@@ -193,7 +202,7 @@ export function SettingsPage(): React.ReactElement {
                           {option.description}
                         </p>
                       </div>
-                      {theme === option.id && (
+                      {themeMode === option.id && (
                         <CheckCircle2 className="w-5 h-5 mx-auto text-accent" />
                       )}
                     </div>
@@ -227,7 +236,7 @@ export function SettingsPage(): React.ReactElement {
               </div>
               <Switch
                 checked={animationsEnabled}
-                onCheckedChange={setAnimationsEnabled}
+                onCheckedChange={updateAnimations}
               />
             </motion.div>
 
@@ -249,7 +258,7 @@ export function SettingsPage(): React.ReactElement {
               </div>
               <Switch
                 checked={notificationsEnabled}
-                onCheckedChange={setNotificationsEnabled}
+                onCheckedChange={updateNotifications}
               />
             </motion.div>
 
@@ -271,7 +280,7 @@ export function SettingsPage(): React.ReactElement {
               </div>
               <Switch
                 checked={developerMode}
-                onCheckedChange={setDeveloperMode}
+                onCheckedChange={updateDeveloperMode}
               />
             </motion.div>
           </div>
@@ -362,13 +371,7 @@ export function SettingsPage(): React.ReactElement {
       <motion.section variants={staggerItem} className="flex gap-3 flex-wrap">
         <Button
           variant="glass"
-          onClick={() => {
-            setAnimationsEnabled(true);
-            setDeveloperMode(false);
-            setNotificationsEnabled(true);
-            setAccentColor("blue");
-            setTheme("system");
-          }}
+          onClick={resetSettings}
         >
           Reset to Defaults
         </Button>
