@@ -11,28 +11,16 @@ pub struct NetworkService;
 impl NetworkService {
     /// Get comprehensive network information
     pub async fn get_network_info() -> AppResult<NetworkInfo> {
-        let mut info = NetworkInfo::default();
-
-        // Get hostname
-        info.hostname = Self::get_hostname()?;
-
-        // Get IPv4 address
-        info.ipv4 = Self::get_ipv4_address().await;
-
-        // Get IPv6 address
-        info.ipv6 = Self::get_ipv6_address().await;
-
-        // Get DNS servers
-        info.dns_servers = Self::get_dns_servers().await.unwrap_or_default();
-
-        // Get default gateway
-        info.default_gateway = Self::get_default_gateway().await;
-
-        // Get active network interface
-        info.active_interface = Self::get_active_interface().await;
-
-        // Check internet connectivity
-        info.is_internet_connected = Self::check_internet_connectivity().await;
+        let info = NetworkInfo {
+            hostname: Self::get_hostname()?,
+            ipv4: Self::get_ipv4_address().await,
+            ipv6: Self::get_ipv6_address().await,
+            dns_servers: Self::get_dns_servers().await.unwrap_or_default(),
+            default_gateway: Self::get_default_gateway().await,
+            active_interface: Self::get_active_interface().await,
+            is_internet_connected: Self::check_internet_connectivity().await,
+            public_ip: None,
+        };
 
         Ok(info)
     }

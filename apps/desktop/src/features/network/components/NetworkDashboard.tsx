@@ -7,7 +7,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Wifi, Cpu, Globe, Server, Zap } from "lucide-react";
+import { Cpu, Globe, Server, Zap } from "lucide-react";
 import {
   GlassHeader,
   Card,
