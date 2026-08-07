@@ -2,6 +2,10 @@
 node_modules/
 .pnpm-store/
 
+# Turbo
+.turbo/
+.turbo/cache/
+
 # Build outputs
 dist/
 build/
