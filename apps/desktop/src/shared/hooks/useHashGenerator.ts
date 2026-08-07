@@ -76,7 +76,7 @@ export function useHashGenerator(debounceMs: number = 500) {
 
       try {
         await navigator.clipboard.writeText(hash);
-      } catch (err) {
+      } catch {
         showError("Failed to copy hash");
       }
     },

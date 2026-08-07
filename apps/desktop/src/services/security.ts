@@ -7,14 +7,12 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type {
-  PasswordStrength,
   HashAlgorithm,
   GeneratedPassword,
   TextHash,
   FileHashResult,
   EntropyResult,
   PasswordOptions,
-  ComparisonResult,
 } from "@/shared/types/security";
 
 /**

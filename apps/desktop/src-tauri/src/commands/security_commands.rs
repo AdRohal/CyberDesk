@@ -4,14 +4,11 @@
  * Tauri command handlers for security-related operations:
  * password generation, hashing, file hashing, and entropy calculation.
  */
-
-use crate::AppResult;
 use crate::services::{
-    PasswordService, PasswordOptions, GeneratedPassword,
-    HashService, HashAlgorithm, TextHash,
-    EntropyService, EntropyResult,
-    FileService, FileHashResult,
+    EntropyResult, EntropyService, FileHashResult, FileService, GeneratedPassword, HashAlgorithm,
+    HashService, PasswordOptions, PasswordService, TextHash,
 };
+use crate::AppResult;
 
 /// Generate a password with specified options
 #[tauri::command]

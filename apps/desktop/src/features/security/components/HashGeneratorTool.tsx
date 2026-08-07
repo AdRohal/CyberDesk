@@ -13,11 +13,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Input,
   Button,
-  GlassTabsList,
-  GlassTabsTrigger,
-  GlassTabsContent,
   Spinner,
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
@@ -33,7 +29,7 @@ export const HashGeneratorTool: React.FC = () => {
   const [selectedAlgos, setSelectedAlgos] = useState<HashAlgorithm[]>(["sha256"]);
   const [copied, setCopied] = useState<string | null>(null);
 
-  const { hashes, loading, computeHash, getHash, copyHash } = useHashGenerator(300);
+  const { loading, computeHash, getHash, copyHash } = useHashGenerator(300);
 
   // Compute hash whenever text or algorithms change
   useEffect(() => {

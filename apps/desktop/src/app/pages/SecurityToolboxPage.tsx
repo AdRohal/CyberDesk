@@ -79,7 +79,7 @@ const tools = [
  * - Entropy analysis
  */
 export function SecurityToolboxPage(): React.ReactElement {
-  const [activeTab, setActiveTab] = useState<ToolTab>("password-generator");
+  const [, setActiveTab] = useState<ToolTab>("password-generator");
 
   return (
     <motion.div

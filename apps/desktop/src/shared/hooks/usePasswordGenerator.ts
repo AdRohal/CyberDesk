@@ -61,7 +61,7 @@ export function usePasswordGenerator() {
     try {
       await navigator.clipboard.writeText(password);
       success("Copied to clipboard");
-    } catch (err) {
+    } catch {
       showError("Failed to copy password");
     }
   };

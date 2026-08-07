@@ -8,7 +8,8 @@ describe("utils", () => {
     });
 
     it("ignores falsy values", () => {
-      expect(cn("base", false && "hidden", undefined, "extra")).toBe("base extra");
+      const falsy = "";
+      expect(cn("base", falsy && "hidden", undefined, "extra")).toBe("base extra");
     });
   });
 

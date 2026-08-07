@@ -369,8 +369,8 @@ export function withReducedMotionVariants(
   for (const key in variants) {
     const variant = variants[key];
     if (variant && typeof variant === "object" && "transition" in variant) {
-      const { transition, ...rest } = variant;
-      reducedVariants[key] = rest;
+      const { ..._rest } = variant;
+      reducedVariants[key] = _rest;
     } else {
       reducedVariants[key] = variant;
     }

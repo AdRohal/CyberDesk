@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";
-import { AlertCircle } from "lucide-react";
 
 export interface GlassEmptyStateProps
   extends React.HTMLAttributes<HTMLDivElement> {

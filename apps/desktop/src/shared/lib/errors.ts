@@ -82,7 +82,7 @@ export function formatError(error: unknown): {
 export function handleError(
   error: unknown,
   context: string = "Unknown context",
-  options: { notify?: boolean; retry?: () => void } = {}
+  _options: { notify?: boolean; retry?: () => void } = {}
 ) {
   const formatted = formatError(error);
 

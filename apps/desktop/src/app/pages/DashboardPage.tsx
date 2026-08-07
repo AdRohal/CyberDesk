@@ -1,11 +1,9 @@
 import React, { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
-  GlassSection,
   GlassBadge,
   GlassHeader,
   Button,
-  Progress,
   LoadingCard,
 } from "@/shared/components/ui";
 import {
@@ -13,15 +11,11 @@ import {
   staggerItem,
   slideUp,
   popIn,
-  hoverLift,
 } from "@/shared/lib/animations";
-import { spacing, component, borderRadius } from "@/shared/lib/design-tokens";
 import {
   ArrowRight,
   Zap,
   Shield,
-  Gauge,
-  Code,
   Sparkles,
   CheckCircle2,
   BarChart3,
@@ -37,7 +31,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSystemInfo } from "@/shared/hooks/useSystemInfo";
-import { formatBytes, formatDuration, formatDate, formatTime } from "@/shared/lib/format";
+import { formatBytes, formatDuration } from "@/shared/lib/format";
 import { getPlatformEmoji, getPlatformName, getArchDescription } from "@/shared/lib/platform";
 
 /**

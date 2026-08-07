@@ -4,7 +4,6 @@
  * This module contains pure data structures that represent the core entities
  * of the application. Keep this module free of infrastructure dependencies.
  */
-
 pub mod app;
 
 #[cfg(test)]

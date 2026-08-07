@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { GlassSection } from "@/shared/components/ui/glass-section";
 import { GlassTabs, GlassTabsContent, GlassTabsList, GlassTabsTrigger } from "@/shared/components/ui/glass-tabs";
 import { Button } from "@/shared/components/ui/button";

@@ -1,9 +1,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/shared/lib/utils";
-import { scaleIn, fadeIn } from "@/shared/lib/animations";
 
 /**
  * Reusable Modal component built on Radix Dialog.

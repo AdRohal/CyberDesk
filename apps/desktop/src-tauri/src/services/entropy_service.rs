@@ -4,7 +4,6 @@
  * Calculates Shannon entropy and estimates password strength
  * based on character composition and length.
  */
-
 use crate::models::app::PasswordStrength;
 
 /// Result of entropy calculation

@@ -4,7 +4,6 @@
  * Handles file operations including reading files and computing hashes
  * on file contents.
  */
-
 use std::fs;
 use std::path::Path;
 use tokio::fs::File;
@@ -92,7 +91,10 @@ impl FileService {
         let path = Path::new(file_path);
 
         // Prevent path traversal
-        if path.components().any(|c| matches!(c, std::path::Component::ParentDir)) {
+        if path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+        {
             return Err("Path traversal not allowed".into());
         }
 

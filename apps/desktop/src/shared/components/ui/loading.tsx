@@ -126,7 +126,7 @@ export const ProgressIndicator = React.forwardRef<
   }
 >(({ progress, label, animated = true, className, ...props }, ref) => {
   const clampedProgress = Math.min(Math.max(progress, 0), 100);
-  const { children, ...safeProps } = props;
+  const { ...safeProps } = props;
 
   return (
     <div ref={ref} className={cn("w-full space-y-2", className)} {...safeProps}>

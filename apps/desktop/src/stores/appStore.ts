@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import type { ReactNode } from "react";
 
 /**
  * Notification item in the queue.

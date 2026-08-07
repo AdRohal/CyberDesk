@@ -71,7 +71,7 @@ export function useFileHasher() {
     try {
       await navigator.clipboard.writeText(hash);
       success("Hash copied to clipboard");
-    } catch (err) {
+    } catch {
       showError("Failed to copy hash");
     }
   };

@@ -4,7 +4,6 @@
  * Handles secure password generation with customizable options
  * including character set selection and entropy calculation.
  */
-
 use crate::models::app::PasswordStrength;
 use rand::Rng;
 
@@ -69,9 +68,7 @@ impl PasswordService {
             return Err("Can only generate 1-100 passwords at once".into());
         }
 
-        (0..count)
-            .map(|_| Self::generate(options))
-            .collect()
+        (0..count).map(|_| Self::generate(options)).collect()
     }
 
     /// Build character set based on options

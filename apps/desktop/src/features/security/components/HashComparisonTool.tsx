@@ -12,8 +12,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Input,
-  GlassBadge,
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { securityService } from "@/services/security";
@@ -37,7 +35,7 @@ export const HashComparisonTool: React.FC = () => {
       try {
         const result = await securityService.compareHashes(hash1, hash2);
         setIsMatching(result);
-      } catch (err) {
+      } catch {
         setIsMatching(null);
       } finally {
         setLoading(false);

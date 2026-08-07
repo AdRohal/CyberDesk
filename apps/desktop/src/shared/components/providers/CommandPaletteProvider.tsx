@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useCallback, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUiStore } from "@/stores/uiStore";
 import { useKeyboardShortcuts } from "@/shared/hooks/useKeyboardShortcuts";
@@ -18,7 +18,7 @@ export function CommandPaletteProvider({
   children: ReactNode;
 }): React.ReactElement {
   const navigate = useNavigate();
-  const { openCommandPalette, closeCommandPalette, toggleCommandPalette } =
+  const { closeCommandPalette, toggleCommandPalette } =
     useUiStore((state) => ({
       openCommandPalette: state.openCommandPalette,
       closeCommandPalette: state.closeCommandPalette,

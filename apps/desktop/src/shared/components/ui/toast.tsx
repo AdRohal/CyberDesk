@@ -33,14 +33,14 @@ const variantClasses = {
 
 export function ToastItem({
   toast,
-  onDismiss,
+  _onDismiss,
   className,
   ...props
 }: ToastItemProps): React.ReactElement {
   const Icon = variantIcons[toast.variant ?? "default"];
 
   return (
-    // @ts-ignore - Radix UI type mismatch
+    // @ts-expect-error - Radix UI type mismatch
     <ToastPrimitive.Root
       className={cn(
         "group relative flex w-full items-start gap-3 overflow-hidden rounded-lg border p-4 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",

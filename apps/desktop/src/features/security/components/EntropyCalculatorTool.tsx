@@ -13,7 +13,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  GlassBadge,
   ProgressIndicator,
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
@@ -58,14 +57,14 @@ const strengthConfig: Record<
 
 export const EntropyCalculatorTool: React.FC = () => {
   const [password, setPassword] = useState("");
-  const { result, loading, calculate, reset } = useEntropy(300);
+  const { result, calculate, reset } = useEntropy(300);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
     calculate(e.target.value);
   };
 
-  const handleClear = () => {
+  const _handleClear = (_e?: React.MouseEvent) => {
     setPassword("");
     reset();
   };

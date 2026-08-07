@@ -5,7 +5,6 @@ import {
   GlassSection,
   GlassBadge,
   Switch,
-  Progress,
   Button,
   Card,
   CardContent,
@@ -13,16 +12,12 @@ import {
   CardTitle,
 } from "@/shared/components/ui";
 import { staggerContainer, staggerItem, slideUp } from "@/shared/lib/animations";
-import { spacing, component } from "@/shared/lib/design-tokens";
 import { useSettings } from "@/shared/hooks/useSettings";
-import { useTheme } from "@/shared/hooks/useTheme";
 import {
   Moon,
   Sun,
   Monitor,
   Palette,
-  Bell,
-  Code,
   Info,
   Settings as SettingsIcon,
   CheckCircle2,

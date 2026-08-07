@@ -13,9 +13,7 @@ import {
   CardHeader,
   CardTitle,
   Button,
-  GlassBadge,
   ProgressIndicator,
-  Spinner,
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { useFileHasher } from "@/shared/hooks/useFileHasher";
@@ -31,7 +29,7 @@ export const FileHashCalculatorTool: React.FC = () => {
   const [dragActive, setDragActive] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
 
-  const { result, loading, progress, hashFile, copyHash, reset } = useFileHasher();
+  const { result, loading, progress, copyHash, reset } = useFileHasher();
 
   const handleToggleAlgorithm = (algo: HashAlgorithm) => {
     setSelectedAlgos((prev) =>
