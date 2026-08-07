@@ -6,7 +6,6 @@ use crate::models::app::PasswordStrength;
 ///
 /// Handles secure password generation with customizable options
 /// including character set selection and entropy calculation.
-
 /// Options for password generation
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct PasswordOptions {
@@ -93,10 +92,7 @@ impl PasswordService {
 
         // Remove ambiguous characters if requested
         if options.exclude_ambiguous {
-            charset.retain(|&c| match c {
-                b'0' | b'O' | b'l' | b'1' | b'I' | b'S' | b'5' => false,
-                _ => true,
-            });
+            charset.retain(|&c| !matches!(c, b'0' | b'O' | b'l' | b'1' | b'I' | b'S' | b'5'));
         }
 
         charset
