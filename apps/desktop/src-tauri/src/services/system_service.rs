@@ -1,7 +1,7 @@
 use chrono::Local;
 
-use crate::AppResult;
 use crate::models::{BackendStatus, RuntimeInfo, SystemInfo};
+use crate::AppResult;
 
 /// System information service.
 ///

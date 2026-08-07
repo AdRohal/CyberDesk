@@ -1,8 +1,8 @@
 use tauri::State;
 
 use crate::core::AppState;
-use crate::AppResult;
 use crate::models::AppMetadata;
+use crate::AppResult;
 
 /// Tauri commands for application-level operations.
 ///

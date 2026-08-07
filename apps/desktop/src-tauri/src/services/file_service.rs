@@ -7,8 +7,8 @@ use std::path::Path;
 use tokio::fs::File;
 use tokio::io::AsyncReadExt;
 
-use crate::AppResult;
 use crate::services::hash_service::{HashAlgorithm, HashService};
+use crate::AppResult;
 
 /// File information with computed hashes
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

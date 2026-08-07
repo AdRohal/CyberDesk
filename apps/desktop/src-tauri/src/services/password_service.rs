@@ -1,9 +1,10 @@
+use crate::models::app::PasswordStrength;
+
 /// Password Generation Service
 ///
 /// Handles secure password generation with customizable options
 /// including character set selection and entropy calculation.
 use crate::AppResult;
-use crate::models::app::PasswordStrength;
 use rand::Rng;
 
 /// Options for password generation
