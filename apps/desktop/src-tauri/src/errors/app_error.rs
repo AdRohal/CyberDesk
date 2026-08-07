@@ -40,3 +40,27 @@ impl From<serde_json::Error> for AppError {
         AppError::Internal(err.to_string())
     }
 }
+
+impl From<&str> for AppError {
+    fn from(msg: &str) -> Self {
+        AppError::Validation(msg.to_string())
+    }
+}
+
+impl From<String> for AppError {
+    fn from(msg: String) -> Self {
+        AppError::Validation(msg)
+    }
+}
+
+impl From<std::io::Error> for AppError {
+    fn from(err: std::io::Error) -> Self {
+        AppError::Internal(format!("IO error: {}", err))
+    }
+}
+
+impl From<std::time::SystemTimeError> for AppError {
+    fn from(err: std::time::SystemTimeError) -> Self {
+        AppError::Internal(format!("System time error: {}", err))
+    }
+}

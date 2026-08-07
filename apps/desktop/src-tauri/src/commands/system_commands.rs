@@ -8,7 +8,6 @@ use crate::AppResult;
 ///
 /// These commands expose platform information and will later be expanded to
 /// support system information, process viewing, and network interfaces.
-
 /// Returns platform-specific diagnostic information.
 #[tauri::command]
 pub fn get_platform_info(state: State<AppState>) -> AppResult<PlatformInfo> {

@@ -7,8 +7,6 @@ use sha1::{Digest as Sha1Digest, Sha1};
 use sha2::{Sha256, Sha512};
 use std::fmt::Write;
 
-use crate::AppResult;
-
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum HashAlgorithm {
