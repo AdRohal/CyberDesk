@@ -14,7 +14,6 @@ import {
   CardTitle,
   Button,
   Switch,
-  ProgressIndicator,
   GlassBadge,
   Spinner,
 } from "@/shared/components/ui";
