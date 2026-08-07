@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
   GlassHeader,
+  GlassTabs,
   GlassTabsList,
   GlassTabsTrigger,
   GlassTabsContent,
@@ -79,7 +80,7 @@ const tools = [
  * - Entropy analysis
  */
 export function SecurityToolboxPage(): React.ReactElement {
-  const [, setActiveTab] = useState<ToolTab>("password-generator");
+  const [activeTab, setActiveTab] = useState<ToolTab>("password-generator");
 
   return (
     <motion.div
@@ -105,46 +106,47 @@ export function SecurityToolboxPage(): React.ReactElement {
 
       {/* Tools Navigation & Content */}
       <motion.div variants={staggerItem}>
-        <GlassTabsList className="w-full overflow-x-auto">
-          {tools.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <GlassTabsTrigger
-                key={tool.id}
-                value={tool.id}
-                onClick={() => setActiveTab(tool.id)}
-                className="flex items-center gap-2 whitespace-nowrap"
-              >
-                <Icon className="w-4 h-4" />
-                <span className="hidden sm:inline">{tool.label}</span>
-                <span className="sm:hidden text-xs">{tool.label.split(" ")[0]}</span>
-              </GlassTabsTrigger>
-            );
-          })}
-        </GlassTabsList>
+        <GlassTabs value={activeTab} onValueChange={setActiveTab}>
+          <GlassTabsList className="w-full overflow-x-auto">
+            {tools.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <GlassTabsTrigger
+                  key={tool.id}
+                  value={tool.id}
+                  className="flex items-center gap-2 whitespace-nowrap"
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{tool.label}</span>
+                  <span className="sm:hidden text-xs">{tool.label.split(" ")[0]}</span>
+                </GlassTabsTrigger>
+              );
+            })}
+          </GlassTabsList>
 
-        {/* Tool Content */}
-        <div className="mt-6">
-          <GlassTabsContent value="password-generator">
-            <PasswordGeneratorTool />
-          </GlassTabsContent>
+          {/* Tool Content */}
+          <div className="mt-6">
+            <GlassTabsContent value="password-generator">
+              <PasswordGeneratorTool />
+            </GlassTabsContent>
 
-          <GlassTabsContent value="hash-generator">
-            <HashGeneratorTool />
-          </GlassTabsContent>
+            <GlassTabsContent value="hash-generator">
+              <HashGeneratorTool />
+            </GlassTabsContent>
 
-          <GlassTabsContent value="file-hasher">
-            <FileHashCalculatorTool />
-          </GlassTabsContent>
+            <GlassTabsContent value="file-hasher">
+              <FileHashCalculatorTool />
+            </GlassTabsContent>
 
-          <GlassTabsContent value="hash-comparison">
-            <HashComparisonTool />
-          </GlassTabsContent>
+            <GlassTabsContent value="hash-comparison">
+              <HashComparisonTool />
+            </GlassTabsContent>
 
-          <GlassTabsContent value="entropy-calculator">
-            <EntropyCalculatorTool />
-          </GlassTabsContent>
-        </div>
+            <GlassTabsContent value="entropy-calculator">
+              <EntropyCalculatorTool />
+            </GlassTabsContent>
+          </div>
+        </GlassTabs>
       </motion.div>
 
       {/* Info Section */}
