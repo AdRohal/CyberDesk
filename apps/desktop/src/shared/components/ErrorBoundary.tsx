@@ -43,7 +43,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   componentDidCatch(_error: Error, errorInfo: React.ErrorInfo) {
     console.error("Error caught by boundary:", _error, errorInfo);
     this.setState({
-      error,
+      error: _error,
       errorInfo,
     });
   }

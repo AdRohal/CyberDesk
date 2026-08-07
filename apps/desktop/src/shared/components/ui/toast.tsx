@@ -33,7 +33,6 @@ const variantClasses = {
 
 export function ToastItem({
   toast,
-  _onDismiss,
   className,
   ...props
 }: ToastItemProps): React.ReactElement {

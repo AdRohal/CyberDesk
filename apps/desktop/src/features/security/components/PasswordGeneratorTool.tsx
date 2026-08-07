@@ -14,9 +14,14 @@ import {
   CardTitle,
   Button,
   Switch,
+  ProgressIndicator,
+  GlassBadge,
+  Spinner,
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { usePasswordGenerator } from "@/shared/hooks/usePasswordGenerator";
+import { Copy, RotateCw, Zap } from "lucide-react";
+import type { PasswordOptions, PasswordStrength } from "@/shared/types/security";
 
 const strengthColors: Record<PasswordStrength, string> = {
   weak: "from-red-500 to-red-600",

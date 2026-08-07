@@ -5,6 +5,7 @@ import {
   GlassHeader,
   Button,
   LoadingCard,
+  Progress,
 } from "@/shared/components/ui";
 import {
   staggerContainer,
@@ -14,6 +15,7 @@ import {
 } from "@/shared/lib/animations";
 import {
   ArrowRight,
+  Code,
   Zap,
   Shield,
   Sparkles,
