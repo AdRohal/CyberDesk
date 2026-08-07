@@ -33,7 +33,6 @@
             
             # System libraries
             dbus
-            libdbus
             openssl
             pkg-config
             libayatana-appindicator
