@@ -1,20 +1,23 @@
 use chrono::Local;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::errors::AppResult;
+use crate::AppResult;
 use crate::models::{BackendStatus, RuntimeInfo, SystemInfo};
 
-/**
- * System information service.
- *
- * Provides stateless access to system and runtime information.
- * No caching, no persistence—each call collects current data.
- */
-#[derive(Debug, Clone, Default)]
+/// System information service.
+///
+/// Provides stateless access to system and runtime information.
+/// No caching, no persistence—each call collects current data.
+#[derive(Debug, Clone)]
 pub struct SystemService {
     start_time: std::time::Instant,
 }
-
+impl Default for SystemService {
+    fn default() -> Self {
+        Self {
+            start_time: std::time::Instant::now(),
+        }
+    }
+}
 impl SystemService {
     /// Creates a new SystemService with startup time recorded.
     pub fn new() -> Self {

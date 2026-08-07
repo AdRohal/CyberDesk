@@ -1,13 +1,13 @@
-/**
- * Hash Calculation Service
- *
- * Supports multiple hashing algorithms: MD5, SHA-1, SHA-256, SHA-512, BLAKE3
- * Used for text hashing and file verification.
- */
+/// Hash Calculation Service
+///
+/// Supports multiple hashing algorithms: MD5, SHA-1, SHA-256, SHA-512, BLAKE3
+/// Used for text hashing and file verification.
 use md5;
 use sha1::{Digest as Sha1Digest, Sha1};
-use sha2::{Digest as Sha2Digest, Sha256, Sha512};
+use sha2::{Sha256, Sha512};
 use std::fmt::Write;
+
+use crate::AppResult;
 
 #[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]

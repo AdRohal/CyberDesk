@@ -1,8 +1,6 @@
-/**
- * Logging utilities.
- *
- * Configures the global logger for the CyberDesk backend.
- */
+//! Logging utilities.
+//!
+//! Configures the global logger for the CyberDesk backend.
 
 /// Sets up the default logging backend.
 pub fn setup_logging() {

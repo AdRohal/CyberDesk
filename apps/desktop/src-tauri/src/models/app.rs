@@ -1,11 +1,9 @@
-use serde::{Deserialize, Serialize};
+//! Domain models for the core application.
+//!
+//! These models are intentionally free of infrastructure concerns and are
+//! used by services, commands, and the frontend via generated bindings.
 
-/**
- * Domain models for the core application.
- *
- * These models are intentionally free of infrastructure concerns and are
- * used by services, commands, and the frontend via generated bindings.
- */
+use serde::{Deserialize, Serialize};
 
 /// Application metadata exposed to the frontend.
 #[derive(Debug, Clone, Serialize, Deserialize)]

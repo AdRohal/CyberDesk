@@ -8,6 +8,8 @@ pub mod models;
 pub mod services;
 pub mod utils;
 
+pub use errors::AppResult;
+
 use crate::core::app_state::AppState;
 use crate::utils::logging::setup_logging;
 
