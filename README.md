@@ -61,46 +61,59 @@ pnpm install
 
 ### Development
 
-#### Option 1: Full Tauri Development (Recommended)
+#### NixOS Development Setup
 
-Runs both frontend and backend in an integrated Tauri window:
+The project uses `nix develop` to provide a reproducible development environment with all required GTK dependencies for Tauri compilation.
+
+**Initial Setup:**
 
 ```bash
-# From project root
-cd apps/desktop
-pnpm tauri:dev
+cd /home/adrohal/Workspace/Development/GitHub/CyberDesk
+nix flake update  # Update flake.lock with latest dependencies
+nix develop       # Enter the development environment
 ```
 
-This starts:
+#### Option 1: Full Tauri Development (Both Frontend & Backend)
 
-- Vite dev server (frontend) on port 1420
-- Tauri/Rust backend with full IPC support
-- Opens a native window with HMR enabled
+**Terminal 1 - Start Frontend:**
+
+```bash
+cd /home/adrohal/Workspace/Development/GitHub/CyberDesk
+nix develop
+cd apps/desktop
+pnpm dev
+```
+
+Opens Vite dev server at `http://localhost:1420`
+
+**Terminal 2 - Start Backend (in parallel):**
+
+```bash
+cd /home/adrohal/Workspace/Development/GitHub/CyberDesk
+nix develop --command bash -c "cd apps/desktop/src-tauri && cargo run --no-default-features"
+```
+
+This connects both systems via Tauri IPC communication.
 
 #### Option 2: Frontend Only (For UI Development)
 
-Run just the Vite dev server:
-
 ```bash
-# From project root
+cd /home/adrohal/Workspace/Development/GitHub/CyberDesk
+nix develop
 cd apps/desktop
 pnpm dev
 ```
 
 Opens at `http://localhost:1420` (browser only, no backend access)
 
-#### Option 3: Backend Only (For API Development on NixOS)
-
-Requires Nix development environment:
+#### Option 3: Backend Only (For API Development)
 
 ```bash
-# From project root
-nix develop
-cd apps/desktop
-cargo run --no-default-features --manifest-path=src-tauri/Cargo.toml
+cd /home/adrohal/Workspace/Development/GitHub/CyberDesk
+nix develop --command bash -c "cd apps/desktop/src-tauri && cargo run --no-default-features"
 ```
 
-Then in another terminal, start the frontend dev server from the project root.
+Runs Tauri backend standalone without GUI.
 
 ### Build
 
@@ -130,31 +143,36 @@ pnpm test:e2e
 
 ### Quick Reference
 
-| Goal                 | Command                           | Location                  |
-| -------------------- | --------------------------------- | ------------------------- |
-| Full dev environment | `pnpm tauri:dev`                  | `apps/desktop/`           |
-| Frontend only        | `pnpm dev`                        | `apps/desktop/`           |
-| Backend only         | `cargo run --no-default-features` | `apps/desktop/src-tauri/` |
-| Run tests            | `pnpm test`                       | Project root              |
-| Check linting        | `pnpm lint`                       | Project root              |
-| Type check           | `pnpm typecheck`                  | Project root              |
+| Goal                      | Command                                                                                        | Location        |
+| ------------------------- | ---------------------------------------------------------------------------------------------- | --------------- |
+| Enter dev environment     | `nix develop`                                                                                  | Project root    |
+| Frontend only             | `nix develop` → `cd apps/desktop` → `pnpm dev`                                                 | `apps/desktop/` |
+| Backend only              | `nix develop --command bash -c "cd apps/desktop/src-tauri && cargo run --no-default-features"` | Project root    |
+| Both (separate terminals) | Terminal 1: `nix develop` → `cd apps/desktop` → `pnpm dev`                                     | `apps/desktop/` |
+|                           | Terminal 2: `nix develop --command bash -c "...cargo run..."`                                  | Project root    |
+| Run tests                 | `pnpm test`                                                                                    | Project root    |
+| Check linting             | `pnpm lint`                                                                                    | Project root    |
+| Type check                | `pnpm typecheck`                                                                               | Project root    |
+| Format code               | `pnpm format`                                                                                  | Project root    |
 
 ### Directory Structure for Development
 
 ```
 From project root:
 
-# Frontend development
-cd apps/desktop                      # Enter desktop app directory
-pnpm dev                            # Start Vite dev server
+# 1. Enter development environment (all terminals)
+nix develop
 
-# Backend development
-cd apps/desktop/src-tauri           # Enter Rust backend
-cargo run                           # Compile and run backend
+# Frontend development (Terminal 1)
+cd apps/desktop
+pnpm dev
+# Opens at http://localhost:1420
 
-# Full Tauri development
-cd apps/desktop                      # Enter desktop app directory
-pnpm tauri:dev                      # Start integrated dev environment
+# Backend development (Terminal 2, from project root)
+nix develop --command bash -c "cd apps/desktop/src-tauri && cargo run --no-default-features"
+
+# Full Tauri development (both frontend and backend running together)
+# Run both commands above in separate terminals simultaneously
 ```
 
 ## License
