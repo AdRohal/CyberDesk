@@ -1,0 +1,115 @@
+/**
+ * CyberDesk global styles.
+ *
+ * Imports theme variables and defines base typography, spacing, and
+ * glassmorphism utility classes used throughout the application.
+ */
+
+@import "./theme.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: theme("fontFamily.sans");
+  }
+
+  /* Smooth scrolling for the entire application */
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Focus visible styles for accessibility */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  /**
+   * Glass panel component.
+   * Use for cards, sidebars, and floating surfaces.
+   */
+  .glass {
+    @apply bg-glass backdrop-blur-xl backdrop-saturate-150;
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: var(--shadow-glass);
+  }
+
+  .glass-strong {
+    @apply bg-glass backdrop-blur-2xl backdrop-saturate-150;
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: var(--shadow-glass-lg);
+  }
+
+  .glass-subtle {
+    @apply bg-glass/50 backdrop-blur-md backdrop-saturate-100;
+    border: 1px solid hsl(var(--glass-border) / 0.5);
+  }
+
+  /**
+   * Gradient mesh background for dashboard and hero surfaces.
+   */
+  .gradient-mesh {
+    background:
+      radial-gradient(at 0% 0%, hsl(var(--accent) / 0.15) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, hsl(var(--primary) / 0.1) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, hsl(var(--accent) / 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsl(var(--primary) / 0.08) 0px, transparent 50%);
+  }
+
+  /**
+   * Shimmer loading effect.
+   */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 25%,
+      hsl(var(--muted-foreground) / 0.15) 50%,
+      hsl(var(--muted)) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+}
+
+@layer utilities {
+  /**
+   * Hide scrollbars while preserving scroll behavior.
+   */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /**
+   * Text gradient utility.
+   */
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(var(--accent)) 100%
+    );
+  }
+}

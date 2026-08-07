@@ -1,0 +1,152 @@
+/**
+ * CyberDesk theme variables.
+ *
+ * These CSS custom properties drive the light/dark themes and accent colors.
+ * They are consumed by Tailwind via the colors extension in tailwind.preset.ts.
+ */
+
+:root {
+  /* Base surface colors */
+  --background: 0 0% 100%;
+  --foreground: 240 10% 4%;
+
+  /* Card and popover surfaces */
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 4%;
+
+  /* Primary brand color (default cyber blue) */
+  --primary: 217 91% 60%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary and muted surfaces */
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 240 6% 10%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 46%;
+
+  /* Accent color (can be overridden for user customization) */
+  --accent: 217 91% 60%;
+  --accent-foreground: 0 0% 100%;
+
+  /* Destructive / danger */
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Borders and focus rings */
+  --border: 240 6% 90%;
+  --input: 240 6% 90%;
+  --ring: 217 91% 60%;
+
+  /* Glassmorphism surfaces - opacity levels */
+  --glass-subtle: 0 0% 100% / 0.5;
+  --glass: 0 0% 100% / 0.72;
+  --glass-strong: 0 0% 100% / 0.85;
+  --glass-opaque: 0 0% 100% / 0.95;
+
+  /* Glassmorphism borders */
+  --glass-border-subtle: 240 6% 90% / 0.12;
+  --glass-border: 240 6% 90% / 0.24;
+  --glass-border-strong: 240 6% 90% / 0.4;
+
+  /* Backdrop blur levels */
+  --blur-sm: blur(4px);
+  --blur-md: blur(8px);
+  --blur-lg: blur(12px);
+  --blur-xl: blur(16px);
+
+  /* Border radius scale */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  /* Shadows - elevation scale */
+  --shadow-sm: 0 1px 2px -1px hsl(240 10% 4% / 0.05);
+  --shadow-md: 0 4px 6px -1px hsl(240 10% 4% / 0.1);
+  --shadow-lg: 0 10px 15px -3px hsl(240 10% 4% / 0.1);
+  --shadow-glass: 0 4px 24px -4px hsl(240 10% 4% / 0.08);
+  --shadow-glass-lg: 0 8px 40px -8px hsl(240 10% 4% / 0.12);
+  --shadow-glow: 0 0 24px -4px hsl(var(--accent) / 0.4);
+  --shadow-glow-lg: 0 0 32px -4px hsl(var(--accent) / 0.6);
+  --shadow-inset: inset 0 1px 2px -1px hsl(240 10% 4% / 0.05);
+
+  /* Animation durations */
+  --duration-fast: 100ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 500ms;
+
+  /* Animation easings */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+}
+
+.dark {
+  --background: 240 10% 4%;
+  --foreground: 0 0% 98%;
+
+  --card: 240 10% 6%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 10% 6%;
+  --popover-foreground: 0 0% 98%;
+
+  --primary: 217 91% 60%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 240 4% 16%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 4% 16%;
+  --muted-foreground: 240 5% 65%;
+
+  --accent: 217 91% 60%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 62% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 240 4% 16%;
+  --input: 240 4% 16%;
+  --ring: 217 91% 60%;
+
+  /* Glassmorphism surfaces - opacity levels */
+  --glass-subtle: 240 10% 6% / 0.4;
+  --glass: 240 10% 6% / 0.64;
+  --glass-strong: 240 10% 6% / 0.8;
+  --glass-opaque: 240 10% 6% / 0.95;
+
+  /* Glassmorphism borders */
+  --glass-border-subtle: 240 4% 16% / 0.16;
+  --glass-border: 240 4% 16% / 0.32;
+  --glass-border-strong: 240 4% 16% / 0.48;
+
+  /* Backdrop blur levels */
+  --blur-sm: blur(4px);
+  --blur-md: blur(8px);
+  --blur-lg: blur(12px);
+  --blur-xl: blur(16px);
+
+  /* Shadows - elevation scale */
+  --shadow-sm: 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.25);
+  --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.3);
+  --shadow-glass: 0 4px 24px -4px hsl(0 0% 0% / 0.32);
+  --shadow-glass-lg: 0 8px 40px -8px hsl(0 0% 0% / 0.48);
+  --shadow-glow: 0 0 24px -4px hsl(var(--accent) / 0.5);
+  --shadow-glow-lg: 0 0 32px -4px hsl(var(--accent) / 0.7);
+  --shadow-inset: inset 0 1px 2px -1px hsl(0 0% 0% / 0.2);
+
+  /* Animation durations */
+  --duration-fast: 100ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 500ms;
+
+  /* Animation easings */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+}

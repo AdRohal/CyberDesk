@@ -1,0 +1,18 @@
+/**
+ * Application-specific global styles.
+ *
+ * Imports the shared CyberDesk theme and adds any app-level overrides.
+ */
+
+@import "@cyberdesk/theme/globals";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Tauri on some platforms renders a transparent window; ensure solid base. */
+  body {
+    @apply bg-background text-foreground;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "cyberdesk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A modern, open-source cybersecurity toolkit for Windows and Linux.",
+  "license": "MIT",
+  "author": "CyberDesk Contributors",
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "format": "turbo run format",
+    "typecheck": "turbo run typecheck",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@cyberdesk/config": "workspace:*",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.0",
+    "turbo": "^2.4.4"
+  },
+  "packageManager": "pnpm@10.6.3",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
