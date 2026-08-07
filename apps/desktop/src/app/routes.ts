@@ -60,7 +60,7 @@ export const navigationItems: NavigationItem[] = [
     group: "Tools",
   },
 
-  // Placeholder tools (Coming Soon)
+  // Active Network Tools
   {
     id: "network",
     label: "Network",
@@ -68,8 +68,9 @@ export const navigationItems: NavigationItem[] = [
     icon: "Wifi",
     shortcut: "mod+3",
     group: "Tools",
-    disabled: true,
   },
+
+  // Placeholder tools (Coming Soon)
   {
     id: "dns",
     label: "DNS",

@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/layout/AppLayout";
 import { DashboardPage } from "@/app/pages/DashboardPage";
 import { SettingsPage } from "@/app/pages/SettingsPage";
 import { SecurityToolboxPage } from "@/app/pages/SecurityToolboxPage";
+import { NetworkPage } from "@/app/pages/NetworkPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";
 import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
 import { ROUTES } from "@/app/routes";
@@ -36,11 +37,11 @@ export const router = createBrowserRouter([
         path: ROUTES.security,
         element: <SecurityToolboxPage />,
       },
-      // Placeholder tools (Coming Soon)
       {
         path: ROUTES.network,
-        element: <ComingSoonPage />,
+        element: <NetworkPage />,
       },
+      // Placeholder tools (Coming Soon)
       {
         path: ROUTES.dns,
         element: <ComingSoonPage />,

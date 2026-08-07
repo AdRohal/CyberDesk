@@ -54,3 +54,25 @@ export interface AppInfo {
   runtime: RuntimeInfo;
   status: BackendStatus;
 }
+
+/**
+ * Network information from the system.
+ */
+export interface NetworkInfo {
+  /** System hostname */
+  hostname: string;
+  /** Local IPv4 address */
+  ipv4: string | null;
+  /** Local IPv6 address */
+  ipv6: string | null;
+  /** Public IP address */
+  public_ip: string | null;
+  /** Active network interface name */
+  active_interface: string | null;
+  /** DNS servers configured on the system */
+  dns_servers: string[];
+  /** Default gateway IP */
+  default_gateway: string | null;
+  /** Whether the system can reach the internet */
+  is_internet_connected: boolean;
+}
