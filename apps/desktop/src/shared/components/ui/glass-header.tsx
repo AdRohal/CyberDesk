@@ -40,28 +40,21 @@ const GlassHeader = React.forwardRef<HTMLDivElement, GlassHeaderProps>(
         variants={animate ? headerVariants : undefined}
         initial={animate ? "hidden" : undefined}
         animate={animate ? "visible" : undefined}
-        className={cn(
-          "rounded-lg border border-glass-border bg-glass backdrop-blur-md p-6 shadow-glass",
-          className
-        )}
+        className={cn("border-b border-glass-border pb-6", className)}
       >
         {children ? (
           children
         ) : (
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div className="min-w-0 flex-1 basis-80">
               {title && (
-                <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                  {title}
-                </h1>
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
               )}
               {subtitle && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {subtitle}
-                </p>
+                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
               )}
             </div>
-            {action && <div className="flex items-center gap-2">{action}</div>}
+            {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
           </div>
         )}
       </motion.div>

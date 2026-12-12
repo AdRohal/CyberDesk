@@ -1,0 +1,2 @@
+# Git hooks must keep Unix line endings, or `#!/bin/sh\r` fails on some systems.
+.husky/* text eol=lf

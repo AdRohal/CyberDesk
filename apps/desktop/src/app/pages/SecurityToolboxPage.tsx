@@ -27,7 +27,7 @@ import {
   File,
   GitCompare,
   Zap,
-} from "lucide-react";
+} from "@/shared/icons";
 
 type ToolTab =
   | "password-generator"
@@ -84,7 +84,7 @@ export function SecurityToolboxPage(): React.ReactElement {
 
   return (
     <motion.div
-      className="mx-auto max-w-6xl space-y-8 pb-12"
+      className="space-y-8 pb-12"
       initial="hidden"
       animate="visible"
       variants={staggerContainer}

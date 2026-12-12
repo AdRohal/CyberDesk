@@ -24,7 +24,7 @@ export function NotFoundPage(): React.ReactElement {
       >
         <Card glass className="text-center">
           <CardHeader>
-            <CardTitle className="text-6xl font-bold text-gradient">
+            <CardTitle className="text-6xl font-bold">
               404
             </CardTitle>
           </CardHeader>

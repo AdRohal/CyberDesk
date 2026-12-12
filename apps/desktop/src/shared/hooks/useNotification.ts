@@ -1,45 +1,54 @@
-import { useCallback } from "react";
-import { useAppStore } from "@/stores/appStore";
-import type { Notification } from "@/stores/appStore";
+import { useUiStore } from "@/stores/uiStore";
+import { useSettingsStore } from "@/stores/settingsStore";
+import type { Toast } from "@/shared/types";
 
 /**
- * Hook to use the notification system.
+ * Notifications the user actually sees.
  *
- * Provides methods to show notifications of different types.
+ * Everything goes through the toast list that the layout renders (bottom-right). Settings >
+ * Notifications off hides success, warning and info messages; errors always show, because the
+ * user must be told when something failed.
  */
+export type NotificationType = "success" | "error" | "warning" | "info";
+
+export interface NotificationOptions {
+  message?: string;
+  /** Milliseconds before it disappears. */
+  duration?: number;
+}
+
+const VARIANT: Record<NotificationType, NonNullable<Toast["variant"]>> = {
+  success: "success",
+  error: "error",
+  warning: "warning",
+  info: "default",
+};
+
+/** Errors stay a little longer so they can be read. */
+const DEFAULT_DURATION: Record<NotificationType, number> = { success: 4000, info: 4000, warning: 7000, error: 9000 };
+
+export function showNotification(type: NotificationType, title: string, options: NotificationOptions = {}): string | null {
+  if (type !== "error" && !useSettingsStore.getState().notificationsEnabled) return null;
+  const id = crypto.randomUUID();
+  useUiStore.getState().addToast({
+    id,
+    title,
+    description: options.message,
+    variant: VARIANT[type],
+    duration: options.duration ?? DEFAULT_DURATION[type],
+  });
+  return id;
+}
+
+const api = {
+  success: (title: string, options?: NotificationOptions) => showNotification("success", title, options),
+  error: (title: string, options?: NotificationOptions) => showNotification("error", title, options),
+  warning: (title: string, options?: NotificationOptions) => showNotification("warning", title, options),
+  info: (title: string, options?: NotificationOptions) => showNotification("info", title, options),
+  remove: (id: string) => useUiStore.getState().removeToast(id),
+};
+
+/** Same object every render, so it is safe in dependency lists. */
 export function useNotification() {
-  const { addNotification, removeNotification } = useAppStore();
-
-  const notify = useCallback(
-    (
-      type: Notification["type"],
-      title: string,
-      options?: {
-        message?: string;
-        duration?: number;
-        action?: Notification["action"];
-      }
-    ): string => {
-      return addNotification({
-        type,
-        title,
-        message: options?.message,
-        duration: options?.duration,
-        action: options?.action,
-      });
-    },
-    [addNotification]
-  );
-
-  return {
-    success: (title: string, options?: Omit<Notification, "id" | "type">) =>
-      notify("success", title, options as any),
-    error: (title: string, options?: Omit<Notification, "id" | "type">) =>
-      notify("error", title, options as any),
-    warning: (title: string, options?: Omit<Notification, "id" | "type">) =>
-      notify("warning", title, options as any),
-    info: (title: string, options?: Omit<Notification, "id" | "type">) =>
-      notify("info", title, options as any),
-    remove: removeNotification,
-  };
+  return api;
 }

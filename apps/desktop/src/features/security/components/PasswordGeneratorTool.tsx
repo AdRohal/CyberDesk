@@ -19,14 +19,14 @@ import {
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { usePasswordGenerator } from "@/shared/hooks/usePasswordGenerator";
-import { Copy, RotateCw, Zap } from "lucide-react";
+import { Copy, RotateCw, Zap } from "@/shared/icons";
 import type { PasswordOptions, PasswordStrength } from "@/shared/types/security";
 
 const strengthColors: Record<PasswordStrength, string> = {
-  weak: "from-red-500 to-red-600",
-  medium: "from-amber-500 to-amber-600",
-  strong: "from-green-500 to-green-600",
-  "very-strong": "from-emerald-500 to-emerald-600",
+  weak: "bg-red-500",
+  medium: "bg-amber-500",
+  strong: "bg-green-500",
+  "very-strong": "bg-emerald-500",
 };
 
 const strengthLabels: Record<PasswordStrength, string> = {
@@ -205,14 +205,14 @@ export const PasswordGeneratorTool: React.FC = () => {
                     <span className="text-xs text-muted-foreground">Strength</span>
                     <GlassBadge
                       variant="outline"
-                      className={`text-xs bg-gradient-to-r ${strengthColors[pwd.strength]}`}
+                      className="text-xs"
                     >
                       {strengthLabels[pwd.strength]}
                     </GlassBadge>
                   </div>
                   <div className="h-2 bg-glass-border rounded-full overflow-hidden">
                     <motion.div
-                      className={`h-full bg-gradient-to-r ${strengthColors[pwd.strength]}`}
+                      className={`h-full ${strengthColors[pwd.strength]}`}
                       initial={{ width: 0 }}
                       animate={{
                         width: `${Math.min((pwd.entropy / 100) * 100, 100)}%`,

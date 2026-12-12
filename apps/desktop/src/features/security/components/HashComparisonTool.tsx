@@ -15,7 +15,7 @@ import {
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { securityService } from "@/services/security";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle } from "@/shared/icons";
 
 export const HashComparisonTool: React.FC = () => {
   const [hash1, setHash1] = useState("");

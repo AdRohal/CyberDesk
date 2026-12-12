@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import type {
   AppInfo,
   BackendAppMetadata,
@@ -15,6 +15,20 @@ import type {
  * to communicate with the Rust backend. All communication should go through
  * this service, never directly calling Tauri.
  */
+
+/** True only inside the CyberDesk desktop window (the Tauri bridge exists there). */
+export const isDesktopApp = (): boolean =>
+  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+/** Calls a backend command, with a clear error when opened in a plain browser. */
+export async function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  if (!isDesktopApp()) {
+    throw new Error(
+      "The CyberDesk backend is only available in the desktop app. Run `pnpm tauri:dev` instead of opening this page in a browser."
+    );
+  }
+  return tauriInvoke<T>(command, args);
+}
 
 export const backendService = {
   /**

@@ -3,11 +3,11 @@
 /// Handles file operations including reading files and computing hashes
 /// on file contents.
 use std::fs;
-use std::path::Path;
+use std::path::PathBuf;
 use tokio::fs::File;
 use tokio::io::AsyncReadExt;
 
-use crate::services::hash_service::{HashAlgorithm, HashService};
+use crate::services::hash_service::{HashAlgorithm, StreamingHasher};
 
 /// File information with computed hashes
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -23,30 +23,20 @@ pub struct FileHashResult {
 
 pub struct FileService;
 
+/// Files are read in pieces of this size, so memory use stays constant for any file size.
+const CHUNK_SIZE: usize = 1024 * 1024;
+
 impl FileService {
-    /// Compute hashes for a file
+    /// Compute hashes for a file, reading it once in small pieces
     pub async fn hash_file(
         file_path: &str,
         algorithms: Vec<HashAlgorithm>,
     ) -> crate::AppResult<FileHashResult> {
-        let path = Path::new(file_path);
+        let path = Self::resolve_file_path(file_path)?;
 
-        // Verify file exists
-        if !path.exists() {
-            return Err(format!("File not found: {}", file_path).into());
-        }
-
-        // Get file metadata
-        let metadata = fs::metadata(path)?;
-        let size = metadata.len();
-
-        if size == 0 {
+        let metadata = fs::metadata(&path)?;
+        if metadata.len() == 0 {
             return Err("Cannot hash empty file".into());
-        }
-
-        // Limit file size to 500MB for safety
-        if size > 500 * 1024 * 1024 {
-            return Err("File size exceeds 500MB limit".into());
         }
 
         let file_name = path
@@ -60,22 +50,34 @@ impl FileService {
             .duration_since(std::time::UNIX_EPOCH)?
             .as_secs();
 
-        // Read file contents
-        let mut file = File::open(path).await?;
-        let mut buffer = vec![0u8; size as usize];
-        file.read_exact(&mut buffer).await?;
+        // One pass over the file feeds every requested algorithm
+        let mut hashers: Vec<(HashAlgorithm, StreamingHasher)> = algorithms
+            .iter()
+            .map(|algorithm| (*algorithm, StreamingHasher::new(*algorithm)))
+            .collect();
 
-        // Compute hashes
-        let mut hashes = std::collections::HashMap::new();
-
-        for algorithm in &algorithms {
-            let hash = HashService::hash_file(&buffer, *algorithm)?;
-            hashes.insert(algorithm.as_str().to_string(), hash);
+        let mut file = File::open(&path).await?;
+        let mut buffer = vec![0u8; CHUNK_SIZE];
+        let mut size: u64 = 0;
+        loop {
+            let read = file.read(&mut buffer).await?;
+            if read == 0 {
+                break;
+            }
+            size += read as u64;
+            for (_, hasher) in hashers.iter_mut() {
+                hasher.update(&buffer[..read]);
+            }
         }
+
+        let hashes = hashers
+            .into_iter()
+            .map(|(algorithm, hasher)| (algorithm.as_str().to_string(), hasher.finalize_hex()))
+            .collect();
 
         Ok(FileHashResult {
             file_name,
-            file_path: file_path.to_string(),
+            file_path: path.display().to_string(),
             size,
             last_modified: format_timestamp(last_modified),
             algorithms_requested: algorithms,
@@ -84,24 +86,27 @@ impl FileService {
         })
     }
 
-    /// Validate file path (security check)
-    pub fn validate_path(file_path: &str) -> crate::AppResult<()> {
-        let path = Path::new(file_path);
-
-        // Prevent path traversal
-        if path
-            .components()
-            .any(|c| matches!(c, std::path::Component::ParentDir))
-        {
-            return Err("Path traversal not allowed".into());
+    /// Turns what the user typed into the real file it points to, or explains why it cannot be hashed.
+    ///
+    /// The path is canonicalized: `..` segments and links are resolved, so what is hashed (and shown in the
+    /// result) is the actual file. Only regular files are accepted, never directories or devices.
+    pub fn resolve_file_path(file_path: &str) -> crate::AppResult<PathBuf> {
+        let trimmed = file_path.trim().trim_matches('"');
+        if trimmed.is_empty() {
+            return Err("Enter the path of a file".into());
+        }
+        if trimmed.contains('\0') {
+            return Err("The path contains an invalid character".into());
         }
 
-        // Check if it's an absolute path or relative to current directory
-        if !path.is_absolute() && !path.starts_with(".") {
-            return Err("Must use absolute path or relative path starting with .".into());
+        let resolved = fs::canonicalize(trimmed)
+            .map_err(|_| crate::errors::AppError::NotFound(format!("File not found: {trimmed}")))?;
+
+        if !resolved.is_file() {
+            return Err(format!("Not a regular file: {trimmed}").into());
         }
 
-        Ok(())
+        Ok(resolved)
     }
 }
 
@@ -116,6 +121,32 @@ fn format_timestamp(secs: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
+
+    /// A temporary file that is removed when the test ends
+    struct TempFile(PathBuf);
+
+    impl TempFile {
+        fn with_contents(name: &str, contents: &[u8]) -> Self {
+            let path =
+                std::env::temp_dir().join(format!("cyberdesk-test-{}-{name}", std::process::id()));
+            fs::File::create(&path)
+                .unwrap()
+                .write_all(contents)
+                .unwrap();
+            TempFile(path)
+        }
+
+        fn path_str(&self) -> String {
+            self.0.display().to_string()
+        }
+    }
+
+    impl Drop for TempFile {
+        fn drop(&mut self) {
+            let _ = fs::remove_file(&self.0);
+        }
+    }
 
     #[test]
     fn test_format_timestamp() {
@@ -123,10 +154,75 @@ mod tests {
         assert!(!timestamp.is_empty());
     }
 
+    #[tokio::test]
+    async fn hashes_a_file_with_every_algorithm_in_one_pass() {
+        let file = TempFile::with_contents("abc.txt", b"abc");
+        let result = FileService::hash_file(
+            &file.path_str(),
+            vec![HashAlgorithm::MD5, HashAlgorithm::SHA256],
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(result.size, 3);
+        assert_eq!(result.hashes["md5"], "900150983cd24fb0d6963f7d28e17f72");
+        assert_eq!(
+            result.hashes["sha256"],
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_file_larger_than_one_chunk_hashes_the_same_as_in_memory() {
+        let data: Vec<u8> = (0..(CHUNK_SIZE * 2 + 12_345))
+            .map(|i| (i % 253) as u8)
+            .collect();
+        let file = TempFile::with_contents("big.bin", &data);
+
+        let result = FileService::hash_file(&file.path_str(), vec![HashAlgorithm::SHA256])
+            .await
+            .unwrap();
+
+        assert_eq!(result.size, data.len() as u64);
+        let expected =
+            crate::services::hash_service::HashService::hash_file(&data, HashAlgorithm::SHA256)
+                .unwrap();
+        assert_eq!(result.hashes["sha256"], expected);
+    }
+
+    #[tokio::test]
+    async fn empty_files_and_missing_files_are_refused() {
+        let empty = TempFile::with_contents("empty.txt", b"");
+        assert!(
+            FileService::hash_file(&empty.path_str(), vec![HashAlgorithm::MD5])
+                .await
+                .is_err()
+        );
+        assert!(
+            FileService::hash_file("definitely/not/here.bin", vec![HashAlgorithm::MD5])
+                .await
+                .is_err()
+        );
+    }
+
     #[test]
-    fn test_validate_path() {
-        assert!(FileService::validate_path("/absolute/path").is_ok());
-        assert!(FileService::validate_path("./relative/path").is_ok());
-        assert!(FileService::validate_path("../traversal").is_err());
+    fn resolve_rejects_blank_and_directory_paths() {
+        assert!(FileService::resolve_file_path("   ").is_err());
+        assert!(FileService::resolve_file_path("\"\"").is_err());
+        let directory = std::env::temp_dir();
+        assert!(FileService::resolve_file_path(&directory.display().to_string()).is_err());
+    }
+
+    #[test]
+    fn resolve_follows_parent_segments_to_the_real_file() {
+        let file = TempFile::with_contents("dots.txt", b"x");
+        let name = file.0.file_name().unwrap().to_string_lossy().to_string();
+        // temp_dir/../<temp dir name>/<file>: the ".." is resolved, so the actual file is found
+        let dir = std::env::temp_dir();
+        let dir_name = dir.file_name().unwrap().to_string_lossy().to_string();
+        let roundabout = dir.join("..").join(dir_name).join(&name);
+
+        let resolved = FileService::resolve_file_path(&roundabout.display().to_string()).unwrap();
+        assert_eq!(resolved, fs::canonicalize(&file.0).unwrap());
     }
 }

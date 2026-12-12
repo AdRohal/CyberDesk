@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as ToastPrimitive from "@radix-ui/react-toast";
-import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from "lucide-react";
+import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from "@/shared/icons";
 import { cn } from "@/shared/lib/utils";
 import type { Toast } from "@/shared/types";
 
@@ -33,6 +33,7 @@ const variantClasses = {
 
 export function ToastItem({
   toast,
+  onDismiss,
   className,
   ...props
 }: ToastItemProps): React.ReactElement {
@@ -48,6 +49,10 @@ export function ToastItem({
         className
       )}
       duration={toast.duration ?? 5000}
+      // closing (timeout, swipe or the X) removes it from the list, so toasts never pile up
+      onOpenChange={(open: boolean) => {
+        if (!open) onDismiss(toast.id);
+      }}
       {...props}
     >
       <Icon className="mt-0.5 h-5 w-5 shrink-0" />
@@ -56,7 +61,7 @@ export function ToastItem({
           {toast.title}
         </ToastPrimitive.Title>
         {toast.description && (
-          <ToastPrimitive.Description className="mt-1 text-sm text-muted-foreground">
+          <ToastPrimitive.Description className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
             {toast.description}
           </ToastPrimitive.Description>
         )}

@@ -18,7 +18,7 @@ import {
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { useHashGenerator } from "@/shared/hooks/useHashGenerator";
-import { Copy, CheckCircle2 } from "lucide-react";
+import { Copy, CheckCircle2 } from "@/shared/icons";
 import type { HashAlgorithm } from "@/shared/types/security";
 import { cn } from "@/shared/lib/utils";
 

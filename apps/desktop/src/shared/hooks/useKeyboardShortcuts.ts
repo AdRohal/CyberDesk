@@ -35,9 +35,12 @@ function matchesShortcut(event: KeyboardEvent, shortcut: string): boolean {
   const wantsAlt = parts.includes("alt");
   const wantsShift = parts.includes("shift");
 
+  // "mod" is Ctrl on Windows/Linux, so there Ctrl is expected whenever the shortcut asks for mod
+  const expectsCtrl = wantsCtrl || (!isMac && wantsMod);
+
   return (
     modKey === wantsMod &&
-    event.ctrlKey === wantsCtrl &&
+    event.ctrlKey === expectsCtrl &&
     event.altKey === wantsAlt &&
     event.shiftKey === wantsShift
   );

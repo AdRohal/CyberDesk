@@ -38,6 +38,50 @@ pub struct TextHash {
     pub timestamp: String,
 }
 
+/// Incremental hasher: feed data in pieces, get the same result as hashing it all at once.
+/// Used for files, so a large file never has to be held in memory.
+pub enum StreamingHasher {
+    Md5(md5::Context),
+    Sha1(Sha1),
+    Sha256(Sha256),
+    Sha512(Sha512),
+    Blake3(Box<blake3::Hasher>),
+}
+
+impl StreamingHasher {
+    pub fn new(algorithm: HashAlgorithm) -> Self {
+        match algorithm {
+            HashAlgorithm::MD5 => Self::Md5(md5::Context::new()),
+            HashAlgorithm::SHA1 => Self::Sha1(Sha1::new()),
+            HashAlgorithm::SHA256 => Self::Sha256(Sha256::new()),
+            HashAlgorithm::SHA512 => Self::Sha512(Sha512::new()),
+            HashAlgorithm::BLAKE3 => Self::Blake3(Box::new(blake3::Hasher::new())),
+        }
+    }
+
+    pub fn update(&mut self, data: &[u8]) {
+        match self {
+            Self::Md5(hasher) => hasher.consume(data),
+            Self::Sha1(hasher) => hasher.update(data),
+            Self::Sha256(hasher) => hasher.update(data),
+            Self::Sha512(hasher) => hasher.update(data),
+            Self::Blake3(hasher) => {
+                hasher.update(data);
+            }
+        }
+    }
+
+    pub fn finalize_hex(self) -> String {
+        match self {
+            Self::Md5(hasher) => format!("{:x}", hasher.compute()),
+            Self::Sha1(hasher) => HashService::bytes_to_hex(&hasher.finalize()),
+            Self::Sha256(hasher) => HashService::bytes_to_hex(&hasher.finalize()),
+            Self::Sha512(hasher) => HashService::bytes_to_hex(&hasher.finalize()),
+            Self::Blake3(hasher) => hasher.finalize().to_hex().to_string(),
+        }
+    }
+}
+
 pub struct HashService;
 
 impl HashService {
@@ -96,7 +140,7 @@ impl HashService {
     }
 
     /// Convert bytes to hex string
-    fn bytes_to_hex(bytes: &[u8]) -> String {
+    pub(crate) fn bytes_to_hex(bytes: &[u8]) -> String {
         let mut result = String::with_capacity(bytes.len() * 2);
         for byte in bytes {
             write!(result, "{:02x}", byte).unwrap();
@@ -104,38 +148,11 @@ impl HashService {
         result
     }
 
-    /// Compute hash of file contents
+    /// Compute hash of data already in memory
     pub fn hash_file(data: &[u8], algorithm: HashAlgorithm) -> crate::AppResult<String> {
-        let hash = match algorithm {
-            HashAlgorithm::MD5 => {
-                let digest = md5::compute(data);
-                format!("{:x}", digest)
-            }
-            HashAlgorithm::SHA1 => {
-                let mut hasher = Sha1::new();
-                hasher.update(data);
-                let result = hasher.finalize();
-                Self::bytes_to_hex(&result)
-            }
-            HashAlgorithm::SHA256 => {
-                let mut hasher = Sha256::new();
-                hasher.update(data);
-                let result = hasher.finalize();
-                Self::bytes_to_hex(&result)
-            }
-            HashAlgorithm::SHA512 => {
-                let mut hasher = Sha512::new();
-                hasher.update(data);
-                let result = hasher.finalize();
-                Self::bytes_to_hex(&result)
-            }
-            HashAlgorithm::BLAKE3 => {
-                let hash = blake3::hash(data);
-                hash.to_hex().to_string()
-            }
-        };
-
-        Ok(hash)
+        let mut hasher = StreamingHasher::new(algorithm);
+        hasher.update(data);
+        Ok(hasher.finalize_hex())
     }
 
     /// Compare two hashes
@@ -177,5 +194,58 @@ mod tests {
             "5d41402abc4b2a76b9719d911017c592",
             "different_hash"
         ));
+    }
+
+    const ALL: [HashAlgorithm; 5] = [
+        HashAlgorithm::MD5,
+        HashAlgorithm::SHA1,
+        HashAlgorithm::SHA256,
+        HashAlgorithm::SHA512,
+        HashAlgorithm::BLAKE3,
+    ];
+
+    #[test]
+    fn known_vectors_for_abc() {
+        let hash = |algorithm| HashService::hash_file(b"abc", algorithm).unwrap();
+        assert_eq!(hash(HashAlgorithm::MD5), "900150983cd24fb0d6963f7d28e17f72");
+        assert_eq!(
+            hash(HashAlgorithm::SHA1),
+            "a9993e364706816aba3e25717850c26c9cd0d89d"
+        );
+        assert_eq!(
+            hash(HashAlgorithm::SHA256),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        assert!(hash(HashAlgorithm::SHA512).starts_with("ddaf35a193617aba"));
+        assert_eq!(
+            hash(HashAlgorithm::BLAKE3),
+            "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"
+        );
+    }
+
+    #[test]
+    fn empty_input_known_vectors() {
+        assert_eq!(
+            HashService::hash_file(b"", HashAlgorithm::MD5).unwrap(),
+            "d41d8cd98f00b204e9800998ecf8427e"
+        );
+        assert_eq!(
+            HashService::hash_file(b"", HashAlgorithm::BLAKE3).unwrap(),
+            "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+        );
+    }
+
+    #[test]
+    fn streaming_in_small_pieces_matches_hashing_all_at_once() {
+        let data: Vec<u8> = (0..10_000u32).map(|i| (i % 251) as u8).collect();
+        for algorithm in ALL {
+            let whole = HashService::hash_file(&data, algorithm).unwrap();
+
+            let mut streaming = StreamingHasher::new(algorithm);
+            for chunk in data.chunks(777) {
+                streaming.update(chunk);
+            }
+            assert_eq!(streaming.finalize_hex(), whole, "{algorithm:?}");
+        }
     }
 }

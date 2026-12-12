@@ -1,3 +1,12 @@
 #!/bin/sh
 # Pre-commit hook: run lint-staged on staged files.
-pnpm exec lint-staged
+#
+# Uses pnpm when it is installed. Otherwise falls back to corepack, which ships with Node.js
+# and runs the pnpm version pinned in package.json, so a machine without a global pnpm works.
+# The download prompt is disabled because hooks run without a terminal.
+
+if command -v pnpm >/dev/null 2>&1; then
+  pnpm exec lint-staged
+else
+  COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack pnpm exec lint-staged
+fi

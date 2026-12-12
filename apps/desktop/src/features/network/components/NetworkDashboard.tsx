@@ -7,9 +7,8 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Cpu, Globe, Server, Zap } from "lucide-react";
+import { Cpu, Globe, Server, Zap } from "@/shared/icons";
 import {
-  GlassHeader,
   Card,
   Button,
 } from "@/shared/components/ui";
@@ -19,6 +18,8 @@ import type { NetworkInfo } from "@/shared/types";
 import { getNetworkInfo } from "@/shared/api/network";
 import { NetworkInfoSection } from "./NetworkInfoSection";
 import { NetworkStatusCard } from "./NetworkStatusCard";
+import { ResultActions } from "@/features/diagnostics/components/parts";
+import { networkEntry } from "@/shared/lib/report";
 
 export function NetworkDashboardPage() {
   const [networkInfo, setNetworkInfo] = useState<NetworkInfo | null>(null);
@@ -37,11 +38,6 @@ export function NetworkDashboardPage() {
         const message =
           err instanceof Error ? err.message : "Failed to load network information";
         setError(message);
-        show({
-          title: "Error",
-          description: message,
-          variant: "error",
-        });
       } finally {
         setIsLoading(false);
       }
@@ -65,11 +61,6 @@ export function NetworkDashboardPage() {
       const message =
         err instanceof Error ? err.message : "Failed to refresh network information";
       setError(message);
-      show({
-        title: "Error",
-        description: message,
-        variant: "error",
-      });
     } finally {
       setIsLoading(false);
     }
@@ -82,23 +73,26 @@ export function NetworkDashboardPage() {
       animate="visible"
       className="flex flex-col gap-6"
     >
-      {/* Header */}
-      <motion.div variants={staggerItem}>
-        <GlassHeader
-          title="Network Dashboard"
-          subtitle="System network configuration and status"
-          action={
-            <Button
-              onClick={handleRefresh}
-              disabled={isLoading}
-              size="sm"
-              variant="outline"
-            >
-              {isLoading ? "Refreshing..." : "Refresh"}
-            </Button>
-          }
-        />
+      {/* Section header */}
+      <motion.div variants={staggerItem} className="flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold">Overview</h2>
+          <p className="text-sm text-muted-foreground">This computer's network configuration and connection status</p>
+        </div>
+        <Button onClick={handleRefresh} disabled={isLoading} size="sm" variant="glass">
+          {isLoading ? "Refreshing..." : "Refresh"}
+        </Button>
       </motion.div>
+
+      {error && (
+        <motion.div
+          variants={staggerItem}
+          role="alert"
+          className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-500"
+        >
+          {error}
+        </motion.div>
+      )}
 
       {/* Status Overview */}
       {networkInfo && (
@@ -117,8 +111,8 @@ export function NetworkDashboardPage() {
           />
           <NetworkStatusCard
             icon={Globe}
-            label="Public IP"
-            value={networkInfo.public_ip || "Not available"}
+            label="Internet"
+            value={networkInfo.is_internet_connected ? "Reachable" : "Not reachable"}
             isLoading={isLoading}
           />
           <NetworkStatusCard
@@ -126,6 +120,15 @@ export function NetworkDashboardPage() {
             label="Active Interface"
             value={networkInfo.active_interface || "Not available"}
             isLoading={isLoading}
+          />
+        </motion.div>
+      )}
+
+      {networkInfo && (
+        <motion.div variants={staggerItem}>
+          <ResultActions
+            entry={networkEntry(networkInfo)}
+            copyText={`${networkInfo.hostname}: ${networkInfo.ipv4 ?? "no IPv4"}, gateway ${networkInfo.default_gateway ?? "none"}`}
           />
         </motion.div>
       )}
@@ -183,15 +186,6 @@ export function NetworkDashboardPage() {
               <div className="h-4 bg-muted rounded w-3/4 mx-auto" />
               <div className="h-4 bg-muted rounded w-1/2 mx-auto" />
             </div>
-          </Card>
-        </motion.div>
-      )}
-
-      {/* Error State */}
-      {error && (
-        <motion.div variants={staggerItem}>
-          <Card className="p-4 bg-destructive/5 border-destructive/20">
-            <p className="text-sm text-destructive">{error}</p>
           </Card>
         </motion.div>
       )}

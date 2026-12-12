@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui
 import { GlassSection } from "@/shared/components/ui/glass-section";
 import { scaleIn, staggerContainer, staggerItem } from "@/shared/lib/animations";
 import { ROUTES, navigationItems } from "@/app/routes";
-import { ArrowLeft, Zap, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Zap, CheckCircle2 } from "@/shared/icons";
 
 /**
  * Coming Soon page for placeholder/disabled tools.

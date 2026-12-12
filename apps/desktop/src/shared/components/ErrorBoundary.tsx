@@ -8,7 +8,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/shared/components/ui";
-import { AlertTriangle, RotateCw, Home } from "lucide-react";
+import { AlertTriangle, RotateCw, Home } from "@/shared/icons";
 import { useNavigate } from "react-router-dom";
 
 interface ErrorBoundaryProps {

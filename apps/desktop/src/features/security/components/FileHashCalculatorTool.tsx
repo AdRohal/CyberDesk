@@ -17,7 +17,7 @@ import {
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { useFileHasher } from "@/shared/hooks/useFileHasher";
-import { Copy, CheckCircle2, Upload, Info } from "lucide-react";
+import { Copy, CheckCircle2, Upload, Info } from "@/shared/icons";
 import type { HashAlgorithm } from "@/shared/types/security";
 import { formatBytes } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";

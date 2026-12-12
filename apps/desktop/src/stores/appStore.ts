@@ -57,6 +57,7 @@ export const useAppStore = create<AppStore>((set) => ({
   notifications: [],
   addNotification: (notification: Omit<Notification, "id">) => {
     const id = generateId();
+
     set((state) => ({
       notifications: [...state.notifications, { ...notification, id }],
     }));

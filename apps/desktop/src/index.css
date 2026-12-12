@@ -16,3 +16,13 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Settings > Animations off: stop every transition and keyframe in the app */
+[data-reduce-motion] *,
+[data-reduce-motion] *::before,
+[data-reduce-motion] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

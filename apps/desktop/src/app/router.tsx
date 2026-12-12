@@ -5,7 +5,12 @@ import { SettingsPage } from "@/app/pages/SettingsPage";
 import { SecurityToolboxPage } from "@/app/pages/SecurityToolboxPage";
 import { NetworkPage } from "@/app/pages/NetworkPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";
-import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
+import { DnsPage } from "@/app/pages/DnsPage";
+import { SslPage } from "@/app/pages/SslPage";
+import { SystemPage } from "@/app/pages/SystemPage";
+import { ReportsPage } from "@/app/pages/ReportsPage";
+import { GuidePage } from "@/app/pages/GuidePage";
+import { TaskManagerPage } from "@/app/pages/TaskManagerPage";
 import { ROUTES } from "@/app/routes";
 
 /**
@@ -13,7 +18,7 @@ import { ROUTES } from "@/app/routes";
  *
  * - All pages render inside AppLayout (sidebar + topbar + content)
  * - Dashboard and Settings are available now
- * - Placeholder tools (Network, DNS, SSL, etc.) show ComingSoonPage
+ * - Network, DNS, SSL/TLS, System and Reports are full tools
  * - Unknown routes show NotFoundPage (404)
  */
 export const router = createBrowserRouter([
@@ -41,30 +46,38 @@ export const router = createBrowserRouter([
         path: ROUTES.network,
         element: <NetworkPage />,
       },
-      // Placeholder tools (Coming Soon)
       {
         path: ROUTES.dns,
-        element: <ComingSoonPage />,
+        element: <DnsPage />,
       },
       {
         path: ROUTES.ssl,
-        element: <ComingSoonPage />,
-      },
-      {
-        path: ROUTES.hashing,
-        element: <ComingSoonPage />,
-      },
-      {
-        path: ROUTES.password,
-        element: <ComingSoonPage />,
+        element: <SslPage />,
       },
       {
         path: ROUTES.system,
-        element: <ComingSoonPage />,
+        element: <SystemPage />,
       },
       {
         path: ROUTES.reports,
-        element: <ComingSoonPage />,
+        element: <ReportsPage />,
+      },
+      {
+        path: ROUTES.tasks,
+        element: <TaskManagerPage />,
+      },
+      {
+        path: ROUTES.guide,
+        element: <GuidePage />,
+      },
+      // Old bookmarks and shortcuts for tools that now live in the Security Toolbox
+      {
+        path: ROUTES.hashing,
+        element: <Navigate to={ROUTES.security} replace />,
+      },
+      {
+        path: ROUTES.password,
+        element: <Navigate to={ROUTES.security} replace />,
       },
       {
         path: "*",

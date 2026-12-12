@@ -1,5 +1,5 @@
 import React from "react";
-import { Shield, ArrowRight } from "lucide-react";
+import { Shield, ArrowRight } from "@/shared/icons";
 import { motion } from "framer-motion";
 import {
   Card,
@@ -21,7 +21,6 @@ export function WelcomeCard(): React.ReactElement {
   return (
     <motion.div variants={slideUp}>
       <Card glass className="overflow-hidden">
-        <div className="absolute inset-0 gradient-mesh opacity-30" />
         <CardHeader className="relative">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">

@@ -5,7 +5,7 @@
  */
 
 import React from "react";
-import { LucideIcon } from "lucide-react";
+import { LucideIcon } from "@/shared/icons";
 import { Card } from "@/shared/components/ui";
 
 export interface NetworkInfoItem {

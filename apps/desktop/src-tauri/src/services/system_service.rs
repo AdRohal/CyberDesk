@@ -44,7 +44,7 @@ impl SystemService {
     /// Returns runtime information about the backend.
     pub fn runtime_info(&self) -> AppResult<RuntimeInfo> {
         Ok(RuntimeInfo {
-            tauri_version: env!("CARGO_PKG_VERSION").to_string(),
+            tauri_version: tauri::VERSION.to_string(),
             rust_version: self.get_rust_version(),
             backend_ready: true,
             uptime_ms: self.start_time.elapsed().as_millis(),
@@ -90,7 +90,11 @@ impl SystemService {
         {
             self.linux_memory_available()
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(target_os = "windows")]
+        {
+            self.windows_memory().map(|(_, available)| available)
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
         {
             None
         }
@@ -103,19 +107,34 @@ impl SystemService {
         {
             self.linux_memory_total()
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(target_os = "windows")]
+        {
+            self.windows_memory().map(|(total, _)| total)
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
         {
             None
         }
     }
 
-    /// Helper: Get Rust version info.
+    /// Helper: the Rust compiler version the app was built with (recorded by build.rs).
     fn get_rust_version(&self) -> String {
-        env!("CARGO_PKG_RUST_VERSION")
-            .split('-')
-            .next()
-            .unwrap_or("unknown")
-            .to_string()
+        env!("CYBERDESK_RUSTC_VERSION").to_string()
+    }
+
+    /// Physical memory as (total, available) in bytes, from the Windows API.
+    #[cfg(target_os = "windows")]
+    fn windows_memory(&self) -> Option<(u64, u64)> {
+        use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+
+        // SAFETY: MEMORYSTATUSEX is plain data; dwLength is set as the API requires and the
+        // struct outlives the call.
+        unsafe {
+            let mut status: MEMORYSTATUSEX = std::mem::zeroed();
+            status.dwLength = std::mem::size_of::<MEMORYSTATUSEX>() as u32;
+            (GlobalMemoryStatusEx(&mut status) != 0)
+                .then_some((status.ullTotalPhys, status.ullAvailPhys))
+        }
     }
 
     #[cfg(target_os = "linux")]
@@ -150,5 +169,47 @@ impl SystemService {
                             .map(|kb| kb * 1024)
                     })
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    #[test]
+    fn memory_is_reported_and_consistent() {
+        let info = SystemService::new().system_info().unwrap();
+        let total = info
+            .memory_total
+            .expect("total memory should be known on this OS");
+        let available = info
+            .memory_available
+            .expect("available memory should be known on this OS");
+        assert!(total > 256 * 1024 * 1024, "total looks wrong: {total}");
+        assert!(
+            available > 0 && available <= total,
+            "available {available} vs total {total}"
+        );
+    }
+
+    #[test]
+    fn runtime_versions_are_real() {
+        let runtime = SystemService::new().runtime_info().unwrap();
+        assert_eq!(runtime.tauri_version, tauri::VERSION);
+        assert_ne!(
+            runtime.tauri_version,
+            env!("CARGO_PKG_VERSION"),
+            "must not be the app's own version"
+        );
+        assert!(
+            runtime
+                .rust_version
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_digit()),
+            "{}",
+            runtime.rust_version
+        );
     }
 }

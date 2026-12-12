@@ -18,6 +18,8 @@ export const ROUTES = {
   password: "/password",
   system: "/system",
   reports: "/reports",
+  tasks: "/task-manager",
+  guide: "/guide",
   settings: "/settings",
   notFound: "/404",
 } as const;
@@ -78,7 +80,6 @@ export const navigationItems: NavigationItem[] = [
     icon: "Globe",
     shortcut: "mod+4",
     group: "Tools",
-    disabled: true,
   },
   {
     id: "ssl",
@@ -87,43 +88,41 @@ export const navigationItems: NavigationItem[] = [
     icon: "Lock",
     shortcut: "mod+5",
     group: "Tools",
-    disabled: true,
-  },
-  {
-    id: "hashing",
-    label: "Hashing",
-    path: ROUTES.hashing,
-    icon: "Hash",
-    shortcut: "mod+6",
-    group: "Tools",
-    disabled: true,
-  },
-  {
-    id: "password",
-    label: "Password",
-    path: ROUTES.password,
-    icon: "Key",
-    shortcut: "mod+7",
-    group: "Tools",
-    disabled: true,
   },
   {
     id: "system",
     label: "System",
     path: ROUTES.system,
     icon: "Server",
-    shortcut: "mod+8",
+    shortcut: "mod+6",
     group: "Tools",
-    disabled: true,
   },
   {
     id: "reports",
     label: "Reports",
     path: ROUTES.reports,
     icon: "BarChart3",
-    shortcut: "mod+9",
+    shortcut: "mod+7",
     group: "Tools",
-    disabled: true,
+  },
+
+  {
+    id: "tasks",
+    label: "Task Manager",
+    path: ROUTES.tasks,
+    icon: "ListChecks",
+    shortcut: "mod+8",
+    group: "Tools",
+  },
+
+  // Help
+  {
+    id: "guide",
+    label: "Guide",
+    path: ROUTES.guide,
+    icon: "BookOpen",
+    shortcut: "mod+9",
+    group: "Help",
   },
 ];
 

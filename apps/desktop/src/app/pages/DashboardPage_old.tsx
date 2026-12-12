@@ -13,7 +13,7 @@ import {
   Code,
   Sparkles,
   CheckCircle2,
-} from "lucide-react";
+} from "@/shared/icons";
 import { useNavigate } from "react-router-dom";
 
 /**

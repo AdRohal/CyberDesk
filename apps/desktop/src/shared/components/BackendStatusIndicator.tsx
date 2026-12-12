@@ -12,11 +12,10 @@
  */
 
 import React, { useEffect } from "react";
-import { motion } from "framer-motion";
 import { GlassTooltip, GlassTooltipTrigger, GlassTooltipContent, GlassBadge } from "@/shared/components/ui";
 import { useAppStore } from "@/stores/appStore";
 import { useSystemInfo } from "@/shared/hooks/useSystemInfo";
-import { Activity, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Activity, AlertCircle, CheckCircle2 } from "@/shared/icons";
 
 /**
  * Backend Status Indicator
@@ -38,11 +37,8 @@ export const BackendStatusIndicator: React.FC = () => {
   // Determine status color and icon
   const isHealthy = backendConnected && backendReady;
   const isWarning = backendConnected && !backendReady;
-  const isError = !backendConnected;
 
   const statusColor = isHealthy ? "text-green-500" : isWarning ? "text-amber-500" : "text-red-500";
-  const bgColor = isHealthy ? "bg-green-500/20" : isWarning ? "bg-amber-500/20" : "bg-red-500/20";
-  const borderColor = isHealthy ? "border-green-500/30" : isWarning ? "border-amber-500/30" : "border-red-500/30";
 
   const statusText = isHealthy
     ? "Backend Ready"
@@ -50,38 +46,21 @@ export const BackendStatusIndicator: React.FC = () => {
       ? "Backend Loading"
       : "Backend Disconnected";
 
+  const shortText = isHealthy ? "Backend ready" : isWarning ? "Starting" : "Backend offline";
+
   const StatusIcon = isHealthy ? CheckCircle2 : isWarning ? Activity : AlertCircle;
 
   return (
     <GlassTooltip>
       <GlassTooltipTrigger asChild>
-        <motion.div
-          className={`flex items-center gap-2 rounded-lg border ${borderColor} ${bgColor} px-3 py-1.5 cursor-help transition-all duration-normal hover:shadow-glass`}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+        <div
+          className="flex h-9 cursor-help items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.05]"
+          role="status"
+          aria-label={statusText}
         >
-          {/* Pulsing connection dot */}
-          <motion.div
-            className={`h-2 w-2 rounded-full ${statusColor} ${isError ? "opacity-50" : ""}`}
-            animate={
-              isHealthy
-                ? { opacity: [1, 0.5, 1] }
-                : isWarning
-                  ? { opacity: [1, 0.6, 1] }
-                  : { opacity: [1, 0.3, 1] }
-            }
-            transition={{
-              duration: isHealthy ? 2 : isWarning ? 1.5 : 1,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-
-          {/* Status text */}
-          <span className={`text-xs font-medium ${statusColor}`}>
-            {statusText}
-          </span>
-        </motion.div>
+          <span className={`h-2 w-2 rounded-full ${isHealthy ? "bg-green-500" : isWarning ? "bg-amber-500" : "bg-red-500"}`} />
+          <span className="max-md:hidden">{shortText}</span>
+        </div>
       </GlassTooltipTrigger>
 
       {/* Tooltip content */}

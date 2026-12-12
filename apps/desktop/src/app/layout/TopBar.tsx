@@ -1,138 +1,93 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search, Command, Moon, Sun, Monitor, Settings, Bell } from "lucide-react";
+import React from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Search, Moon, Sun, Monitor, Settings } from "@/shared/icons";
+import * as Icons from "@/shared/icons";
 import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
 import { useTheme } from "@/shared/hooks/useTheme";
 import { useUiStore } from "@/stores/uiStore";
+import { useSettingsStore } from "@/stores/settingsStore";
+import { isDesktopApp } from "@/services/backend";
+import { navigationItems } from "@/app/routes";
+import { WindowControls } from "@/app/layout/WindowControls";
 import { BackendStatusIndicator } from "@/shared/components/BackendStatusIndicator";
-import { cn } from "@/shared/lib/utils";
-import { motion } from "framer-motion";
+import { formatShortcut } from "@/shared/lib/utils";
 import type { Theme } from "@cyberdesk/types";
 
 /**
- * Premium top navigation bar for CyberDesk.
+ * Top bar.
  *
- * Features:
- * - Application logo with branding
- * - Global search (for filtering modules)
- * - Command palette trigger (Ctrl+K)
- * - Theme toggle (Light/Dark/System)
- * - Settings shortcut
- * - Notifications placeholder
+ * Left: where you are. Middle: the search / command palette. Right: backend status, theme, settings.
+ * Everything here does something; there are no placeholder controls.
  */
 
-const themeIcons: Record<Theme, typeof Sun> = {
-  light: Sun,
-  dark: Moon,
-  system: Monitor,
-};
+const themeIcons: Record<Theme, typeof Sun> = { light: Sun, dark: Moon, system: Monitor };
+const themeOrder: Theme[] = ["light", "dark", "system"];
 
 export function TopBar(): React.ReactElement {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
-  const toggleCommandPalette = useUiStore(
-    (state) => state.toggleCommandPalette
-  );
-  const [searchQuery, setSearchQuery] = useState("");
+  const { pathname } = useLocation();
+  const openPalette = useUiStore((s) => s.openCommandPalette);
+  const developerMode = useSettingsStore((s) => s.developerMode);
 
+  const current = navigationItems.find((item) => pathname.startsWith(item.path));
+  const CurrentIcon = current ? (Icons as unknown as Record<string, typeof Sun>)[current.icon] : undefined;
   const ThemeIcon = themeIcons[theme];
-
-  const cycleTheme = () => {
-    const order: Theme[] = ["light", "dark", "system"];
-    const nextIndex = (order.indexOf(theme) + 1) % order.length;
-    setTheme(order[nextIndex]);
-  };
+  const nextTheme = themeOrder[(themeOrder.indexOf(theme) + 1) % themeOrder.length];
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className={cn(
-        "glass border-b border-white/10 sticky top-0 z-40",
-        "backdrop-blur-md supports-[backdrop-filter]:bg-glass/50"
-      )}
+    <header
+      data-tauri-drag-region
+      className="sticky top-0 z-30 flex h-14 shrink-0 select-none items-center gap-3 border-b border-glass-border bg-background/80 pl-4 pr-2 backdrop-blur-md lg:pl-6"
     >
-      <div className="flex h-16 items-center justify-between px-6 gap-4">
-        {/* Logo & Brand */}
-        <div className="flex items-center gap-3 flex-shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm shadow-lg">
-            CD
-          </div>
-          <span className="font-bold text-base hidden sm:inline bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">
-            CyberDesk
-          </span>
-        </div>
-
-        {/* Search field */}
-        <div className="flex-1 max-w-md hidden sm:block">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search modules..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-4 glass-subtle border border-white/10 h-9 text-sm"
-            />
-          </div>
-        </div>
-
-        {/* Right actions */}
-        <div className="flex items-center gap-2">
-          {/* Backend Status Indicator */}
-          <BackendStatusIndicator />
-
-          {/* Command Palette */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={toggleCommandPalette}
-            className="hidden sm:flex gap-2 text-muted-foreground hover:text-foreground h-9"
-            title="Ctrl+K"
-          >
-            <Command className="w-4 h-4" />
-            <kbd className="hidden lg:inline-block text-xs px-2 py-1 glass rounded border border-white/10">
-              ⌘K
-            </kbd>
-          </Button>
-
-          {/* Notifications */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-9 h-9 relative"
-            disabled
-            title="Notifications"
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500"></span>
-          </Button>
-
-          {/* Theme Toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={cycleTheme}
-            className="w-9 h-9"
-            title={`Theme: ${theme}`}
-          >
-            <ThemeIcon className="w-4 h-4" />
-          </Button>
-
-          {/* Settings */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/settings")}
-            className="w-9 h-9"
-            title="Settings"
-          >
-            <Settings className="w-4 h-4" />
-          </Button>
-        </div>
+      <div className="pointer-events-none flex min-w-0 items-center gap-2 text-sm font-medium">
+        {CurrentIcon && <CurrentIcon className="h-4 w-4 shrink-0 text-muted-foreground" />}
+        <span className="truncate">{current?.label ?? "CyberDesk"}</span>
       </div>
-    </motion.header>
+
+      <button
+        type="button"
+        onClick={openPalette}
+        className="ml-auto flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-glass-border bg-glass-subtle px-3 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:hidden"
+      >
+        <Search className="h-4 w-4" />
+        <span className="flex-1 text-left">Search tools</span>
+        <kbd className="rounded border border-glass-border px-1.5 py-0.5 text-[10px]">{formatShortcut("mod+k")}</kbd>
+      </button>
+
+      <div className="flex items-center gap-1 max-sm:ml-auto">
+        {developerMode && (
+          <span
+            className="mr-1 hidden rounded-md border border-glass-border bg-glass-subtle px-2 py-1 font-mono text-[11px] text-muted-foreground lg:inline"
+            title="Developer details are on (Settings)"
+          >
+            {isDesktopApp() ? "tauri" : "browser"} · {import.meta.env.MODE}
+          </span>
+        )}
+
+        <Button variant="ghost" size="icon" onClick={openPalette} aria-label="Search tools" className="h-9 w-9 sm:hidden">
+          <Search className="h-4 w-4" />
+        </Button>
+
+        <BackendStatusIndicator />
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(nextTheme)}
+          className="h-9 w-9"
+          aria-label={`Theme: ${theme}. Switch to ${nextTheme}`}
+          title={`Theme: ${theme} (click for ${nextTheme})`}
+        >
+          <ThemeIcon className="h-4 w-4" />
+        </Button>
+
+        <Button variant="ghost" size="icon" onClick={() => navigate("/settings")} className="h-9 w-9" aria-label="Settings" title="Settings">
+          <Settings className="h-4 w-4" />
+        </Button>
+
+        <WindowControls />
+      </div>
+    </header>
   );
 }

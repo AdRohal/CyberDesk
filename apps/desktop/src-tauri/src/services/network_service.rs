@@ -1,28 +1,59 @@
-use crate::errors::AppError;
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::time::Duration;
+
+use tokio::net::TcpStream;
+use tokio::time::timeout;
+
 use crate::models::network::NetworkInfo;
 use crate::AppResult;
 
+/// Public endpoints used only to check that an outbound connection works.
+/// Nothing is sent: the connection is opened and closed.
+const CONNECTIVITY_PROBES: [([u8; 4], u16); 2] = [([1, 1, 1, 1], 443), ([8, 8, 8, 8], 53)];
+const PROBE_TIMEOUT: Duration = Duration::from_millis(2000);
+
 /// Network Information Service
 ///
-/// Collects network configuration and status information from the system.
-/// Uses system commands and platform-specific APIs to gather data.
+/// Reads the network configuration of the machine with native OS APIs (through the
+/// `netdev` crate), the same way on Windows and Linux. No shell commands are started.
 pub struct NetworkService;
+
+/// What we learn about the default (active) network interface.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct InterfaceSnapshot {
+    name: Option<String>,
+    ipv4: Option<String>,
+    ipv6: Option<String>,
+    dns_servers: Vec<String>,
+    gateway: Option<String>,
+}
 
 impl NetworkService {
     /// Get comprehensive network information
     pub async fn get_network_info() -> AppResult<NetworkInfo> {
-        let info = NetworkInfo {
-            hostname: Self::get_hostname()?,
-            ipv4: Self::get_ipv4_address().await,
-            ipv6: Self::get_ipv6_address().await,
-            dns_servers: Self::get_dns_servers().await.unwrap_or_default(),
-            default_gateway: Self::get_default_gateway().await,
-            active_interface: Self::get_active_interface().await,
-            is_internet_connected: Self::check_internet_connectivity().await,
-            public_ip: None,
-        };
+        let hostname = Self::get_hostname()?;
 
-        Ok(info)
+        // Reading the adapters is blocking OS work, so keep it off the async workers.
+        // The connectivity probe runs at the same time instead of after it.
+        let (snapshot, is_internet_connected) = tokio::join!(
+            async {
+                tokio::task::spawn_blocking(Self::read_default_interface)
+                    .await
+                    .unwrap_or_default()
+            },
+            Self::check_internet_connectivity()
+        );
+
+        Ok(NetworkInfo {
+            hostname,
+            ipv4: snapshot.ipv4,
+            ipv6: snapshot.ipv6,
+            dns_servers: snapshot.dns_servers,
+            default_gateway: snapshot.gateway,
+            active_interface: snapshot.name,
+            is_internet_connected,
+            public_ip: None,
+        })
     }
 
     /// Get system hostname
@@ -36,268 +67,152 @@ impl NetworkService {
         }
     }
 
-    /// Get local IPv4 address
-    async fn get_ipv4_address() -> Option<String> {
-        #[cfg(target_os = "linux")]
-        {
-            Self::get_ipv4_linux().await
-        }
-
-        #[cfg(target_os = "windows")]
-        {
-            Self::get_ipv4_windows().await
-        }
-
-        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
-        {
-            None
+    /// Reads the default interface from the OS. Returns an empty snapshot when there is none
+    /// (for example when the machine is offline), instead of failing the whole dashboard.
+    fn read_default_interface() -> InterfaceSnapshot {
+        match netdev::get_default_interface() {
+            Ok(interface) => Self::snapshot_from(&interface),
+            Err(reason) => {
+                log::debug!("No default network interface: {reason}");
+                InterfaceSnapshot::default()
+            }
         }
     }
 
-    /// Get local IPv6 address
-    async fn get_ipv6_address() -> Option<String> {
-        #[cfg(target_os = "linux")]
-        {
-            Self::get_ipv6_linux().await
-        }
+    fn snapshot_from(interface: &netdev::Interface) -> InterfaceSnapshot {
+        let v4: Vec<Ipv4Addr> = interface.ipv4.iter().map(|net| net.addr()).collect();
+        let v6: Vec<Ipv6Addr> = interface.ipv6.iter().map(|net| net.addr()).collect();
 
-        #[cfg(target_os = "windows")]
-        {
-            Self::get_ipv6_windows().await
-        }
+        let gateway = interface.gateway.as_ref().and_then(|device| {
+            device
+                .ipv4
+                .first()
+                .map(|ip| ip.to_string())
+                .or_else(|| device.ipv6.first().map(|ip| ip.to_string()))
+        });
 
-        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
-        {
-            None
-        }
-    }
+        // Windows gives a readable name ("Wi-Fi"); elsewhere the system name ("eth0") is used.
+        let name = interface
+            .friendly_name
+            .clone()
+            .filter(|n| !n.trim().is_empty())
+            .or_else(|| Some(interface.name.clone()).filter(|n| !n.trim().is_empty()));
 
-    /// Get active network interface name
-    async fn get_active_interface() -> Option<String> {
-        #[cfg(target_os = "linux")]
-        {
-            Self::get_active_interface_linux().await
-        }
-
-        #[cfg(target_os = "windows")]
-        {
-            Self::get_active_interface_windows().await
-        }
-
-        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
-        {
-            None
+        InterfaceSnapshot {
+            name,
+            ipv4: Self::preferred_ipv4(&v4).map(|ip| ip.to_string()),
+            ipv6: Self::preferred_ipv6(&v6).map(|ip| ip.to_string()),
+            dns_servers: unique_in_order(interface.dns_servers.iter().map(|ip| ip.to_string())),
+            gateway,
         }
     }
 
-    /// Get DNS servers
-    async fn get_dns_servers() -> AppResult<Vec<String>> {
-        #[cfg(target_os = "linux")]
-        {
-            Self::get_dns_servers_linux()
-        }
-
-        #[cfg(target_os = "windows")]
-        {
-            Self::get_dns_servers_windows().await
-        }
-
-        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
-        {
-            Ok(Vec::new())
-        }
+    /// The address worth showing: not loopback, not self-assigned (169.254.x.x).
+    fn preferred_ipv4(addresses: &[Ipv4Addr]) -> Option<Ipv4Addr> {
+        addresses
+            .iter()
+            .copied()
+            .find(|ip| !ip.is_loopback() && !ip.is_link_local() && !ip.is_unspecified())
     }
 
-    /// Get default gateway
-    async fn get_default_gateway() -> Option<String> {
-        #[cfg(target_os = "linux")]
-        {
-            Self::get_default_gateway_linux().await
-        }
+    /// Prefers a global address over a unique-local one (fc00::/7); never shows loopback or link-local (fe80::/10).
+    fn preferred_ipv6(addresses: &[Ipv6Addr]) -> Option<Ipv6Addr> {
+        let usable = |ip: &&Ipv6Addr| {
+            !ip.is_loopback() && !ip.is_unspecified() && (ip.segments()[0] & 0xffc0) != 0xfe80
+        };
+        let is_unique_local = |ip: &Ipv6Addr| (ip.segments()[0] & 0xfe00) == 0xfc00;
 
-        #[cfg(target_os = "windows")]
-        {
-            Self::get_default_gateway_windows().await
-        }
-
-        #[cfg(not(any(target_os = "linux", target_os = "windows")))]
-        {
-            None
-        }
+        addresses
+            .iter()
+            .filter(usable)
+            .find(|ip| !is_unique_local(ip))
+            .or_else(|| addresses.iter().find(usable))
+            .copied()
     }
 
-    /// Check if system can reach the internet
+    /// Whether an outbound connection to the internet can be opened right now.
     async fn check_internet_connectivity() -> bool {
-        // Try to resolve a reliable DNS name
-        match tokio::net::lookup_host("8.8.8.8:53").await {
-            Ok(mut addrs) => addrs.next().is_some(),
-            Err(_) => false,
+        for (octets, port) in CONNECTIVITY_PROBES {
+            let target = SocketAddr::from((octets, port));
+            if let Ok(Ok(_)) = timeout(PROBE_TIMEOUT, TcpStream::connect(target)).await {
+                return true;
+            }
         }
+        false
+    }
+}
+
+/// Removes repeats but keeps the order (Windows can list the same DNS server twice).
+fn unique_in_order(items: impl Iterator<Item = String>) -> Vec<String> {
+    let mut seen = std::collections::HashSet::new();
+    items.filter(|item| seen.insert(item.clone())).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn v4(a: u8, b: u8, c: u8, d: u8) -> Ipv4Addr {
+        Ipv4Addr::new(a, b, c, d)
     }
 
-    // Linux implementations
-    #[cfg(target_os = "linux")]
-    async fn get_ipv4_linux() -> Option<String> {
-        use std::process::Command;
-
-        let output = Command::new("sh")
-            .arg("-c")
-            .arg("hostname -I | awk '{print $1}'")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
+    #[test]
+    fn ipv4_skips_loopback_and_self_assigned() {
+        let addresses = [v4(127, 0, 0, 1), v4(169, 254, 10, 3), v4(192, 168, 1, 24)];
+        assert_eq!(
+            NetworkService::preferred_ipv4(&addresses),
+            Some(v4(192, 168, 1, 24))
+        );
     }
 
-    #[cfg(target_os = "linux")]
-    async fn get_ipv6_linux() -> Option<String> {
-        use std::process::Command;
-
-        let output = Command::new("sh")
-            .arg("-c")
-            .arg("hostname -I | awk '{for(i=1;i<=NF;i++) if(index($i,\":\")) print $i; exit}'")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
+    #[test]
+    fn ipv4_is_none_when_nothing_is_usable() {
+        assert_eq!(
+            NetworkService::preferred_ipv4(&[v4(127, 0, 0, 1), v4(0, 0, 0, 0)]),
+            None
+        );
+        assert_eq!(NetworkService::preferred_ipv4(&[]), None);
     }
 
-    #[cfg(target_os = "linux")]
-    async fn get_active_interface_linux() -> Option<String> {
-        use std::process::Command;
+    #[test]
+    fn ipv6_prefers_a_global_address_over_unique_local() {
+        let unique_local: Ipv6Addr = "fd12:3456:789a::1".parse().unwrap();
+        let global: Ipv6Addr = "2001:db8::42".parse().unwrap();
+        let link_local: Ipv6Addr = "fe80::1".parse().unwrap();
 
-        let output = Command::new("sh")
-            .arg("-c")
-            .arg("ip route | grep default | awk '{print $5}' | head -1")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
+        assert_eq!(
+            NetworkService::preferred_ipv6(&[link_local, unique_local, global]),
+            Some(global)
+        );
+        // with nothing better, a unique-local address is still shown
+        assert_eq!(
+            NetworkService::preferred_ipv6(&[link_local, unique_local]),
+            Some(unique_local)
+        );
     }
 
-    #[cfg(target_os = "linux")]
-    fn get_dns_servers_linux() -> AppResult<Vec<String>> {
-        use std::fs;
-
-        let contents = fs::read_to_string("/etc/resolv.conf")
-            .map_err(|_| AppError::from("Failed to read /etc/resolv.conf"))?;
-
-        let servers: Vec<String> = contents
-            .lines()
-            .filter(|line| line.starts_with("nameserver"))
-            .filter_map(|line| line.split_whitespace().nth(1).map(|s| s.to_string()))
-            .collect();
-
-        Ok(servers)
+    #[test]
+    fn ipv6_never_shows_link_local_or_loopback() {
+        let link_local: Ipv6Addr = "fe80::abcd".parse().unwrap();
+        assert_eq!(
+            NetworkService::preferred_ipv6(&[link_local, Ipv6Addr::LOCALHOST]),
+            None
+        );
     }
 
-    #[cfg(target_os = "linux")]
-    async fn get_default_gateway_linux() -> Option<String> {
-        use std::process::Command;
-
-        let output = Command::new("sh")
-            .arg("-c")
-            .arg("ip route | grep default | awk '{print $3}' | head -1")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
+    #[test]
+    fn repeated_dns_servers_are_listed_once_in_order() {
+        let list = unique_in_order(
+            ["fe80::1", "192.168.1.1", "fe80::1"]
+                .into_iter()
+                .map(String::from),
+        );
+        assert_eq!(list, vec!["fe80::1", "192.168.1.1"]);
     }
 
-    // Windows implementations
-    #[cfg(target_os = "windows")]
-    async fn get_ipv4_windows() -> Option<String> {
-        use std::process::Command;
-
-        let output = Command::new("powershell")
-            .arg("-Command")
-            .arg("(Get-NetIPAddress -AddressFamily IPv4 -PrefixOrigin Dhcp,Manual | Select-Object -First 1).IPAddress")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-    }
-
-    #[cfg(target_os = "windows")]
-    async fn get_ipv6_windows() -> Option<String> {
-        use std::process::Command;
-
-        let output = Command::new("powershell")
-            .arg("-Command")
-            .arg("(Get-NetIPAddress -AddressFamily IPv6 | Where-Object {$_.PrefixOrigin -eq 'RouterAdvertisement' -or $_.PrefixOrigin -eq 'Dhcp'} | Select-Object -First 1).IPAddress")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-    }
-
-    #[cfg(target_os = "windows")]
-    async fn get_active_interface_windows() -> Option<String> {
-        use std::process::Command;
-
-        let output = Command::new("powershell")
-            .arg("-Command")
-            .arg("(Get-NetAdapter -Physical | Where-Object {$_.Status -eq 'Up'} | Select-Object -First 1).Name")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-    }
-
-    #[cfg(target_os = "windows")]
-    async fn get_dns_servers_windows() -> AppResult<Vec<String>> {
-        use std::process::Command;
-
-        let output = Command::new("powershell")
-            .arg("-Command")
-            .arg("Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object {$_.ServerAddresses} | ForEach-Object {$_.ServerAddresses}")
-            .output()
-            .map_err(|_| "Failed to get DNS servers".into())?;
-
-        let servers: Vec<String> = String::from_utf8(output.stdout)
-            .unwrap_or_default()
-            .lines()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
-            .collect();
-
-        Ok(servers)
-    }
-
-    #[cfg(target_os = "windows")]
-    async fn get_default_gateway_windows() -> Option<String> {
-        use std::process::Command;
-
-        let output = Command::new("powershell")
-            .arg("-Command")
-            .arg("(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -AddressFamily IPv4 | Select-Object -First 1).NextHop")
-            .output()
-            .ok()?;
-
-        String::from_utf8(output.stdout)
-            .ok()
-            .map(|s| s.trim().to_string())
-            .filter(|s| !s.is_empty())
+    #[test]
+    fn snapshot_is_empty_without_an_interface() {
+        assert_eq!(InterfaceSnapshot::default().ipv4, None);
+        assert!(InterfaceSnapshot::default().dns_servers.is_empty());
     }
 }

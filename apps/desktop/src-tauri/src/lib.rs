@@ -34,6 +34,7 @@ pub fn run() {
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_shell::init())
         .manage(AppState::new())
+        .manage(services::task_service::TaskService::new())
         .invoke_handler(tauri::generate_handler![
             commands::app_commands::get_app_metadata,
             commands::system_commands::get_platform_info,
@@ -49,6 +50,14 @@ pub fn run() {
             commands::security_commands::hash_file,
             // Network commands
             commands::network_commands::get_network_info,
+            commands::diagnostics_commands::tcp_latency,
+            commands::diagnostics_commands::port_check,
+            commands::diagnostics_commands::list_interfaces,
+            commands::diagnostics_commands::dns_lookup,
+            commands::diagnostics_commands::inspect_tls,
+            // Task manager commands
+            commands::task_commands::get_task_snapshot,
+            commands::task_commands::end_processes,
         ])
         .setup(|app| {
             log::info!("CyberDesk backend initialized");

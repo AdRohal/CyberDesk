@@ -6,7 +6,7 @@ import {
   Settings,
   Shield,
   type LucideIcon,
-} from "lucide-react";
+} from "@/shared/icons";
 import { cn } from "@/shared/lib/utils";
 import { formatShortcut } from "@/shared/lib/utils";
 import { navigationItems } from "@/app/routes";

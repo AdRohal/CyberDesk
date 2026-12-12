@@ -17,7 +17,7 @@ import {
 } from "@/shared/components/ui";
 import { staggerItem } from "@/shared/lib/animations";
 import { useEntropy } from "@/shared/hooks/useEntropy";
-import { AlertTriangle, CheckCircle2, AlertCircle, Info } from "lucide-react";
+import { AlertTriangle, CheckCircle2, AlertCircle, Info } from "@/shared/icons";
 import type { PasswordStrength } from "@/shared/types/security";
 
 const strengthConfig: Record<

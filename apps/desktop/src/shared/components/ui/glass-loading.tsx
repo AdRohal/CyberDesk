@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/shared/icons";
 
 export interface GlassLoadingProps
   extends React.HTMLAttributes<HTMLDivElement> {

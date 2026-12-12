@@ -1,10 +1,10 @@
 import React from "react";
+import { MotionConfig } from "framer-motion";
+import { useSettingsStore } from "@/stores/settingsStore";
 import {
   createContext,
-  useCallback,
   useEffect,
   useMemo,
-  useState,
   type ReactNode,
 } from "react";
 import type { Theme, AccentColor } from "@/shared/types";
@@ -51,75 +51,69 @@ const accentHslMap: Record<AccentColor, string> = {
 
 export function ThemeProvider({
   children,
-  defaultTheme = "system",
-  defaultAccentColor = "blue",
+  defaultTheme,
+  defaultAccentColor,
 }: ThemeProviderProps): React.ReactElement {
-  const [theme, setThemeState] = useState<Theme>(defaultTheme);
-  const [accentColor, setAccentColorState] = useState<AccentColor>(defaultAccentColor);
+  // The settings store owns these values, so the Settings page, the top-bar toggle and
+  // the applied look can never disagree.
+  const theme = useSettingsStore((state) => state.themeMode);
+  const accentColor = useSettingsStore((state) => state.accentColor);
+  const animationsEnabled = useSettingsStore((state) => state.animationsEnabled);
+  const developerMode = useSettingsStore((state) => state.developerMode);
+  const setTheme = useSettingsStore((state) => state.setTheme);
+  const setAccentColor = useSettingsStore((state) => state.setAccentColor);
 
-  const applyTheme = useCallback((nextTheme: Theme) => {
-    const root = window.document.documentElement;
-    root.classList.remove("light", "dark");
-
-    if (nextTheme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-      root.classList.add(systemTheme);
-    } else {
-      root.classList.add(nextTheme);
-    }
+  // Optional starting values from the host, applied once.
+  useEffect(() => {
+    if (defaultTheme) setTheme(defaultTheme);
+    if (defaultAccentColor) setAccentColor(defaultAccentColor);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const applyAccentColor = useCallback((color: AccentColor) => {
+  useEffect(() => {
     const root = window.document.documentElement;
-    const hsl = accentHslMap[color];
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const apply = () => {
+      const resolved = theme === "system" ? (media.matches ? "dark" : "light") : theme;
+      root.classList.remove("light", "dark");
+      root.classList.add(resolved);
+      root.style.colorScheme = resolved;
+    };
+
+    apply();
+    if (theme !== "system") return;
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, [theme]);
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    const hsl = accentHslMap[accentColor];
     root.style.setProperty("--primary", hsl);
     root.style.setProperty("--accent", hsl);
     root.style.setProperty("--ring", hsl);
-  }, []);
+  }, [accentColor]);
+
+  // Animations off: a root flag that the stylesheet uses to stop all motion.
+  useEffect(() => {
+    window.document.documentElement.toggleAttribute("data-reduce-motion", !animationsEnabled);
+  }, [animationsEnabled]);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme, applyTheme]);
-
-  useEffect(() => {
-    applyAccentColor(accentColor);
-  }, [accentColor, applyAccentColor]);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = () => {
-      if (theme === "system") {
-        applyTheme("system");
-      }
-    };
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [theme, applyTheme]);
-
-  const setTheme = useCallback((nextTheme: Theme) => {
-    setThemeState(nextTheme);
-  }, []);
-
-  const setAccentColor = useCallback((color: AccentColor) => {
-    setAccentColorState(color);
-  }, []);
+    window.document.documentElement.toggleAttribute("data-developer", developerMode);
+  }, [developerMode]);
 
   const value = useMemo(
-    () => ({
-      theme,
-      setTheme,
-      accentColor,
-      setAccentColor,
-    }),
+    () => ({ theme, setTheme, accentColor, setAccentColor }),
     [theme, setTheme, accentColor, setAccentColor]
   );
 
   return (
     <ThemeProviderContext.Provider value={value}>
-      {children}
+      <MotionConfig reducedMotion={animationsEnabled ? "user" : "always"}>
+        {children}
+      </MotionConfig>
     </ThemeProviderContext.Provider>
   );
 }

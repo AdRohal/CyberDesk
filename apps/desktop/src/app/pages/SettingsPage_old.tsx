@@ -16,7 +16,7 @@ import {
   Info,
   CheckCircle2,
   Cpu,
-} from "lucide-react";
+} from "@/shared/icons";
 import type { Theme, AccentColor } from "@cyberdesk/types";
 
 /**
